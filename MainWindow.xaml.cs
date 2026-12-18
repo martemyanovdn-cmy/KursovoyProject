@@ -19,7 +19,6 @@ namespace Курсовой_проект
         public MainWindow()
         {
             InitializeComponent();
-            //fghjfj
         }
     }
 }
