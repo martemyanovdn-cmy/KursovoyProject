@@ -23,5 +23,9 @@ namespace Курсовой_проект.Models
 
         public Capture? Capture { get; set; }
         public Protocol? Protocol { get; set; }
+
+        public string Source => SourcePort is null ? SourceIp : $"{SourceIp}:{SourcePort}";
+        public string Destination => DestPort is null ? DestIp : $"{DestIp}:{DestPort}";
+        public string ProtocolName => Protocol?.Name ?? "";
     }
 }

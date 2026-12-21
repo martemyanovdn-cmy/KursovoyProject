@@ -13,8 +13,7 @@
     <Window.Resources>
         <views:PageToVisibilityConverter x:Key="PageToVisibility"/>
     </Window.Resources>
-    
-    <!-- Меню: Пакеты, Сессии, Статистика -->
+
     <DockPanel>
         <StackPanel DockPanel.Dock="Left" Width="160" Background="#E3E8F0">
             <TextBlock Text="МЕНЮ" FontWeight="Bold" Margin="10"/>
@@ -29,19 +28,20 @@
                     CommandParameter="{x:Static vm:AppPage.Stats}"/>
         </StackPanel>
 
-        
-        <!-- Отображаемая страница: в зависимости от нажимаемой кнопки из меню  -->
         <Grid>
             <views:PacketsView
-                Visibility="{Binding CurrentPage,
+                Visibility="{Binding DataContext.CurrentPage,
+                    RelativeSource={RelativeSource AncestorType=Window},
                     Converter={StaticResource PageToVisibility},
                     ConverterParameter=Packets}"/>
             <views:CapturesView
-                Visibility="{Binding CurrentPage,
+                Visibility="{Binding DataContext.CurrentPage,
+                    RelativeSource={RelativeSource AncestorType=Window},
                     Converter={StaticResource PageToVisibility},
                     ConverterParameter=Captures}"/>
             <views:StatsView
-                Visibility="{Binding CurrentPage,
+                Visibility="{Binding DataContext.CurrentPage,
+                    RelativeSource={RelativeSource AncestorType=Window},
                     Converter={StaticResource PageToVisibility},
                     ConverterParameter=Stats}"/>
         </Grid>

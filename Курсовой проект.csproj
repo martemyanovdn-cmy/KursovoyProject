@@ -16,7 +16,6 @@
 
   <ItemGroup>
     <Folder Include="Data\" />
-    <Folder Include="Logic\" />
     <Folder Include="ViewModels\" />
     <Folder Include="Views\" />
     <Folder Include="Messages\" />
