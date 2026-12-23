@@ -1,6 +1,10 @@
-﻿using System.Collections.ObjectModel;
+﻿using System.Collections;
+using System.Collections.ObjectModel;
 using System.Text;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using Microsoft.EntityFrameworkCore;
+using Курсовой_проект.Data;
 using Курсовой_проект.Logic;
 using Курсовой_проект.Models;
 
@@ -10,7 +14,8 @@ public record ProtocolStat(string Name, int Count, double Percent);
 
 public partial class PacketsViewModel : ObservableObject
 {
-    private readonly List<Packet> _all = new();
+    private readonly AppDbContext _db = new();
+    private List<Packet> _all = new();
 
     public ObservableCollection<Packet> Packets { get; } = new();
     public ObservableCollection<string> ProtocolFilters { get; } = new();
@@ -23,12 +28,12 @@ public partial class PacketsViewModel : ObservableObject
     [ObservableProperty] private string hexDump = "";
     [ObservableProperty] private string foundText = "";
     [ObservableProperty] private string totalText = "";
+    [ObservableProperty] private string statusText = "";
 
     public PacketsViewModel()
     {
-        LoadTestData();
-        UpdateSummary();
-        ApplyFilter();
+        LoadProtocolFilters();
+        LoadFromDb();
     }
 
     partial void OnSelectedProtocolFilterChanged(string value) => ApplyFilter();
@@ -42,8 +47,34 @@ public partial class PacketsViewModel : ObservableObject
             HexDump = "";
             return;
         }
+
         PacketDetails = PacketDecoder.Decode(value);
         HexDump = PacketDecoder.HexDump(value.Payload);
+    }
+
+    private void LoadProtocolFilters()
+    {
+        ProtocolFilters.Clear();
+        ProtocolFilters.Add("Все");
+
+        var names = _db.Protocols
+            .OrderBy(p => p.Name)
+            .Select(p => p.Name)
+            .ToList();
+
+        foreach (var name in names)
+            ProtocolFilters.Add(name);
+    }
+
+    private void LoadFromDb()
+    {
+        _all = _db.Packets
+            .Include(p => p.Protocol)
+            .OrderBy(p => p.Timestamp)
+            .ToList();
+
+        UpdateSummary();
+        ApplyFilter();
     }
 
     private void ApplyFilter()
@@ -60,70 +91,117 @@ public partial class PacketsViewModel : ObservableObject
         }
 
         Packets.Clear();
-        foreach (var p in q) Packets.Add(p);
+        foreach (var p in q)
+            Packets.Add(p);
+
         FoundText = $"Найдено: {Packets.Count} из {_all.Count}";
     }
 
     private void UpdateSummary()
     {
         Stats.Clear();
+
+        if (_all.Count == 0)
+        {
+            TotalText = "Всего: 0 пакетов";
+            return;
+        }
+
         foreach (var g in _all.GroupBy(p => p.ProtocolName).OrderByDescending(g => g.Count()))
-            Stats.Add(new ProtocolStat(g.Key, g.Count(), g.Count() * 100.0 / _all.Count));
+        {
+            double percent = g.Count() * 100.0 / _all.Count;
+            Stats.Add(new ProtocolStat(g.Key, g.Count(), percent));
+        }
 
         long bytes = _all.Sum(p => (long)p.Length);
         TotalText = $"Всего: {_all.Count} пакетов, {bytes / 1024.0:F1} КБ";
     }
 
-    // Временные тестовые данные: на шаге 4 заменим на данные из БД
-    private void LoadTestData()
+    [RelayCommand]
+    private void Generate()
     {
-        var protocols = new[]
+        var protocols = _db.Protocols.ToList();
+        if (protocols.Count == 0)
         {
-            new Protocol { Id = 1, Name = "TCP",  Layer = 4 },
-            new Protocol { Id = 2, Name = "UDP",  Layer = 4 },
-            new Protocol { Id = 3, Name = "ICMP", Layer = 3 },
-            new Protocol { Id = 4, Name = "DNS",  Layer = 7, DefaultPort = 53 },
-            new Protocol { Id = 5, Name = "HTTP", Layer = 7, DefaultPort = 80 },
+            StatusText = "В базе нет протоколов";
+            return;
+        }
+
+        var capture = new Capture
+        {
+            Name = $"Сессия {DateTime.Now:dd.MM.yyyy HH:mm:ss}",
+            CreatedAt = DateTime.Now,
+            Source = "Generated",
+            Description = "Сгенерированные тестовые пакеты"
         };
 
-        ProtocolFilters.Add("Все");
-        foreach (var pr in protocols) ProtocolFilters.Add(pr.Name);
-
-        var templates = new (int proto, string ip, int? port, string? flags, string payload)[]
+        var templates = new (string Proto, string Ip, int? Port, string? Flags, string Payload)[]
         {
-            (0, "93.184.216.34", 443, "SYN", ""),
-            (0, "93.184.216.34", 443, "ACK", ""),
-            (1, "192.168.0.1", 5353, null, "hello"),
-            (2, "192.168.0.1", null, null, "abcdefgh"),
-            (3, "8.8.8.8", 53, null, "example.com"),
-            (4, "93.184.216.34", 80, "PSH, ACK", "GET /index.html HTTP/1.1"),
+            ("TCP",  "93.184.216.34", 443, "SYN", ""),
+            ("TCP",  "93.184.216.34", 443, "ACK", ""),
+            ("UDP",  "192.168.0.1",   5353, null, "hello"),
+            ("ICMP", "192.168.0.1",   null, null, "abcdefgh"),
+            ("DNS",  "8.8.8.8",       53,  null, "example.com"),
+            ("HTTP", "93.184.216.34", 80,  "PSH, ACK", "GET /index.html HTTP/1.1"),
         };
 
-        var rnd = new Random(42);
-        var time = DateTime.Today.AddHours(10);
+        var rnd = new Random();
+        var time = DateTime.Now;
+        var packets = new List<Packet>();
 
-        for (int i = 1; i <= 60; i++)
+        for (int i = 0; i < 100; i++)
         {
             var t = templates[rnd.Next(templates.Length)];
-            var pr = protocols[t.proto];
+            var protocol = protocols.First(p => p.Name == t.Proto);
+            var payload = Encoding.ASCII.GetBytes(t.Payload);
             time = time.AddMilliseconds(rnd.Next(100, 900));
-            var payload = Encoding.ASCII.GetBytes(t.payload);
 
-            _all.Add(new Packet
+            packets.Add(new Packet
             {
-                Id = i,
-                ProtocolId = pr.Id,
-                Protocol = pr,
+                Capture = capture,
+                Protocol = protocol,
                 Timestamp = time,
                 SourceIp = "192.168.0.5",
-                DestIp = t.ip,
-                SourcePort = t.port is null ? null : rnd.Next(49152, 65535),
-                DestPort = t.port,
+                DestIp = t.Ip,
+                SourcePort = t.Port is null ? null : rnd.Next(49152, 65535),
+                DestPort = t.Port,
                 Length = 54 + payload.Length,
                 Ttl = rnd.Next(2) == 0 ? 64 : 128,
-                Flags = t.flags,
+                Flags = t.Flags,
                 Payload = payload
             });
         }
+
+        _db.Captures.Add(capture);
+        _db.Packets.AddRange(packets);
+        _db.SaveChanges();
+
+        LoadFromDb();
+        StatusText = $"Сгенерировано {packets.Count} пакетов и сохранено в БД";
+    }
+
+    [RelayCommand]
+    private void DeleteSelected(IList? selected)
+    {
+        var items = selected?.Cast<Packet>().ToList() ?? new List<Packet>();
+
+        if (items.Count == 0)
+        {
+            StatusText = "Сначала выберите пакеты в таблице";
+            return;
+        }
+
+        _db.Packets.RemoveRange(items);
+        _db.SaveChanges();
+
+        LoadFromDb();
+        StatusText = $"Удалено пакетов: {items.Count}";
+    }
+
+    [RelayCommand]
+    private void Save()
+    {
+        _db.SaveChanges();
+        StatusText = "Изменения сохранены в базе";
     }
 }

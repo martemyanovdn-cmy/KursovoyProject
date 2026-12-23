@@ -16,10 +16,16 @@
         </Grid.RowDefinitions>
 
         <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,8">
-            <Button Content="Сгенерировать" Padding="10,4" Margin="0,0,6,0" IsEnabled="False"/>
+            <Button Content="Сгенерировать" Padding="10,4" Margin="0,0,6,0"
+                    Command="{Binding GenerateCommand}"/>
             <Button Content="Импорт CSV" Padding="10,4" Margin="0,0,6,0" IsEnabled="False"/>
-            <Button Content="Сохранить" Padding="10,4" Margin="0,0,6,0" IsEnabled="False"/>
-            <Button Content="Удалить выбранные" Padding="10,4" IsEnabled="False"/>
+            <Button Content="Сохранить" Padding="10,4" Margin="0,0,6,0"
+                    Command="{Binding SaveCommand}"/>
+            <Button Content="Удалить выбранные" Padding="10,4"
+                    Command="{Binding DeleteSelectedCommand}"
+                    CommandParameter="{Binding ElementName=PacketsGrid, Path=SelectedItems}"/>
+            <TextBlock Text="{Binding StatusText}" VerticalAlignment="Center"
+                       Margin="16,0,0,0" Foreground="#2E5A88"/>
         </StackPanel>
 
         <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,8">
@@ -38,10 +44,11 @@
                 <ColumnDefinition Width="360"/>
             </Grid.ColumnDefinitions>
 
-            <DataGrid Grid.Column="0" ItemsSource="{Binding Packets}"
+            <DataGrid x:Name="PacketsGrid" Grid.Column="0"
+                      ItemsSource="{Binding Packets}"
                       SelectedItem="{Binding SelectedPacket}"
                       AutoGenerateColumns="False" IsReadOnly="True"
-                      SelectionMode="Single" CanUserAddRows="False"
+                      SelectionMode="Extended" CanUserAddRows="False"
                       HeadersVisibility="Column" GridLinesVisibility="Horizontal">
                 <DataGrid.Columns>
                     <DataGridTextColumn Header="№" Binding="{Binding Id}" Width="45"/>
