@@ -1,14 +1,104 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using System.Collections.ObjectModel;
+using System.Windows;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using Microsoft.EntityFrameworkCore;
+using Курсовой_проект.Data;
 
-namespace Курсовой_проект.ViewModels
+namespace Курсовой_проект.ViewModels;
+
+public record CaptureRow(
+    int Id,
+    string Name,
+    DateTime CreatedAt,
+    string Source,
+    int PacketCount,
+    string? Description);
+
+public partial class CapturesViewModel : ObservableObject
 {
-    public partial class CapturesViewModel : ObservableObject 
-    {
+    private readonly AppDbContext _db = new();
 
+    public ObservableCollection<CaptureRow> Captures { get; } = new();
+
+    [ObservableProperty] private string statusText = "";
+    [ObservableProperty] private string totalText = "";
+
+    public CapturesViewModel()
+    {
+        Load();
+    }
+
+    private void Load()
+    {
+        Captures.Clear();
+
+        var rows = _db.Captures
+            .Include(c => c.Packets)
+            .OrderByDescending(c => c.CreatedAt)
+            .Select(c => new CaptureRow(
+                c.Id,
+                c.Name,
+                c.CreatedAt,
+                c.Source,
+                c.Packets.Count,
+                c.Description))
+            .ToList();
+
+        foreach (var row in rows)
+            Captures.Add(row);
+
+        int packets = rows.Sum(r => r.PacketCount);
+        TotalText = $"Сессий: {rows.Count}, пакетов: {packets}";
+        StatusText = rows.Count == 0
+            ? "Сессий пока нет. Сгенерируйте пакеты или импортируйте CSV."
+            : "";
+    }
+
+    [RelayCommand]
+    private void Refresh()
+    {
+        Load();
+        StatusText = "Список сессий обновлён";
+    }
+
+    [RelayCommand]
+    private void Delete(CaptureRow? row)
+    {
+        if (row is null)
+        {
+            StatusText = "Сначала выберите сессию в таблице";
+            return;
+        }
+
+        var result = MessageBox.Show(
+            $"Удалить сессию «{row.Name}» и все её пакеты ({row.PacketCount} шт.)?",
+            "Подтверждение удаления",
+            MessageBoxButton.YesNo,
+            MessageBoxImage.Question);
+
+        if (result != MessageBoxResult.Yes)
+            return;
+
+        try
+        {
+            var capture = _db.Captures.FirstOrDefault(c => c.Id == row.Id);
+            if (capture is null)
+            {
+                StatusText = "Сессия уже удалена";
+                Load();
+                return;
+            }
+
+            _db.Captures.Remove(capture);
+            _db.SaveChanges();
+
+            Load();
+            StatusText = $"Сессия «{row.Name}» удалена";
+        }
+        catch (Exception ex)
+        {
+            StatusText = $"Ошибка удаления: {ex.Message}";
+        }
     }
 }

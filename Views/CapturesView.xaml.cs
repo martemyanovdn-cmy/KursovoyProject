@@ -12,6 +12,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
+using Курсовой_проект.ViewModels;
 
 namespace Курсовой_проект.Views
 {
@@ -23,6 +24,15 @@ namespace Курсовой_проект.Views
         public CapturesView()
         {
             InitializeComponent();
+            IsVisibleChanged += OnIsVisibleChanged;
+        }
+
+        private void OnIsVisibleChanged(object sender, DependencyPropertyChangedEventArgs e)
+        {
+            if (e.NewValue is true && DataContext is CapturesViewModel vm)
+            {
+                vm.RefreshCommand.Execute(null);
+            }
         }
     }
 }

@@ -18,6 +18,8 @@
         <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,8">
             <Button Content="Сгенерировать" Padding="10,4" Margin="0,0,6,0"
                     Command="{Binding GenerateCommand}"/>
+            <Button Content="Обновить" Padding="10,4" Margin="0,0,6,0"
+                    Command="{Binding RefreshCommand}"/>
             <Button Content="Импорт CSV" Padding="10,4" Margin="0,0,6,0"
                     Command="{Binding ImportCsvCommand}"/>
             <Button Content="Сохранить" Padding="10,4" Margin="0,0,6,0"

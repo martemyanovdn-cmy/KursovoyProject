@@ -312,4 +312,19 @@ public partial class PacketsViewModel : ObservableObject
         _db.SaveChanges();
         StatusText = "Изменения сохранены в базе";
     }
+
+    [RelayCommand]
+    private void Refresh()
+    {
+        string currentFilter = SelectedProtocolFilter ?? "Все";
+
+        LoadProtocolFilters();
+
+        SelectedProtocolFilter = ProtocolFilters.Contains(currentFilter)
+            ? currentFilter
+            : "Все";
+
+        LoadFromDb();
+        StatusText = "Список пакетов обновлён";
+    }
 }
