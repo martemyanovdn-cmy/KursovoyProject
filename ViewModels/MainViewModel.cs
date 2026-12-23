@@ -19,5 +19,9 @@ public partial class MainViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private void Show(AppPage page) => CurrentPage = page;
+    private void Show(AppPage page)
+    {
+        CurrentPage = page;
+        NavigationState.Instance.CurrentPage = page;
+    }
 }

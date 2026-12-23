@@ -1,8 +1,9 @@
-﻿using System.Collections.ObjectModel;
-using System.Windows;
-using CommunityToolkit.Mvvm.ComponentModel;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.EntityFrameworkCore;
+using System.Collections.ObjectModel;
+using System.ComponentModel;
+using System.Windows;
 using Курсовой_проект.Data;
 
 namespace Курсовой_проект.ViewModels;
@@ -27,6 +28,17 @@ public partial class CapturesViewModel : ObservableObject
     public CapturesViewModel()
     {
         Load();
+
+        NavigationState.Instance.PropertyChanged += OnNavigationChanged;
+    }
+
+    private void OnNavigationChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(NavigationState.CurrentPage) &&
+            NavigationState.Instance.CurrentPage == AppPage.Captures)
+        {
+            Refresh();
+        }
     }
 
     private void Load()

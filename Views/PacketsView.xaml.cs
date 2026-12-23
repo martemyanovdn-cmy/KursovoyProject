@@ -24,15 +24,6 @@ namespace Курсовой_проект.Views
         public PacketsView()
         {
             InitializeComponent();
-            IsVisibleChanged += OnIsVisibleChanged;
-        }
-
-        private void OnIsVisibleChanged(object sender, DependencyPropertyChangedEventArgs e)
-        {
-            if (e.NewValue is true && DataContext is PacketsViewModel vm)
-            {
-                vm.RefreshCommand.Execute(null);
-            }
         }
     }
 }

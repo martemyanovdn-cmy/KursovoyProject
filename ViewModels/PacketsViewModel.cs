@@ -9,6 +9,7 @@ using Microsoft.Win32;
 using Курсовой_проект.Data;
 using Курсовой_проект.Logic;
 using Курсовой_проект.Models;
+using System.ComponentModel;
 
 namespace Курсовой_проект.ViewModels;
 
@@ -36,10 +37,21 @@ public partial class PacketsViewModel : ObservableObject
     {
         LoadProtocolFilters();
         LoadFromDb();
+
+        NavigationState.Instance.PropertyChanged += OnNavigationChanged;
     }
 
     partial void OnSelectedProtocolFilterChanged(string value) => ApplyFilter();
     partial void OnSearchIpChanged(string value) => ApplyFilter();
+
+    private void OnNavigationChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(NavigationState.CurrentPage) &&
+            NavigationState.Instance.CurrentPage == AppPage.Packets)
+        {
+            Refresh();
+        }
+    }
 
     partial void OnSelectedPacketChanged(Packet? value)
     {
