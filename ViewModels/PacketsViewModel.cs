@@ -11,6 +11,7 @@ using Курсовой_проект.Logic;
 using Курсовой_проект.Models;
 using System.ComponentModel;
 using System.Globalization;
+using System.Windows;
 
 namespace Курсовой_проект.ViewModels;
 
@@ -33,6 +34,7 @@ public partial class PacketsViewModel : ObservableObject
     [ObservableProperty] private string foundText = "";
     [ObservableProperty] private string totalText = "";
     [ObservableProperty] private string statusText = "";
+    [ObservableProperty] private bool isPacketsEmpty;
 
     public PacketsViewModel()
     {
@@ -112,6 +114,7 @@ public partial class PacketsViewModel : ObservableObject
         foreach (var p in q)
             Packets.Add(p);
 
+        IsPacketsEmpty = Packets.Count == 0;
         FoundText = $"Найдено: {Packets.Count} из {_all.Count}";
     }
 
@@ -305,6 +308,15 @@ public partial class PacketsViewModel : ObservableObject
             return;
         }
 
+        var result = MessageBox.Show(
+            $"Удалить выбранные пакеты ({items.Count} шт.)?",
+            "Подтверждение удаления",
+            MessageBoxButton.YesNo,
+            MessageBoxImage.Question);
+
+        if (result != MessageBoxResult.Yes)
+            return;
+
         try
         {
             _db.Packets.RemoveRange(items);
@@ -322,8 +334,15 @@ public partial class PacketsViewModel : ObservableObject
     [RelayCommand]
     private void Save()
     {
-        _db.SaveChanges();
-        StatusText = "Изменения сохранены в базе";
+        try
+        {
+            _db.SaveChanges();
+            StatusText = "Изменения сохранены в базе";
+        }
+        catch (Exception ex)
+        {
+            StatusText = $"Ошибка сохранения: {ex.Message}";
+        }
     }
 
     [RelayCommand]

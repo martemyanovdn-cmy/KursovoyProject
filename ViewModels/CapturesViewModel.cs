@@ -24,6 +24,7 @@ public partial class CapturesViewModel : ObservableObject
 
     [ObservableProperty] private string statusText = "";
     [ObservableProperty] private string totalText = "";
+    [ObservableProperty] private bool isEmpty;
 
     public CapturesViewModel()
     {
@@ -59,6 +60,8 @@ public partial class CapturesViewModel : ObservableObject
 
         foreach (var row in rows)
             Captures.Add(row);
+
+        IsEmpty = rows.Count == 0;
 
         int packets = rows.Sum(r => r.PacketCount);
         TotalText = $"Сессий: {rows.Count}, пакетов: {packets}";

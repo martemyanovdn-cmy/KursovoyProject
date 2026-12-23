@@ -3,6 +3,10 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="clr-namespace:Курсовой_проект.ViewModels">
 
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+    </UserControl.Resources>
+
     <UserControl.DataContext>
         <vm:CapturesViewModel/>
     </UserControl.DataContext>
@@ -39,6 +43,15 @@
                 <DataGridTextColumn Header="Описание" Binding="{Binding Description}" Width="2*"/>
             </DataGrid.Columns>
         </DataGrid>
+
+        <TextBlock Grid.Row="1"
+           Text="Сессий пока нет. Сгенерируйте пакеты или импортируйте CSV."
+           HorizontalAlignment="Center"
+           VerticalAlignment="Center"
+           FontSize="16"
+           Foreground="Gray"
+           Visibility="{Binding IsEmpty,
+               Converter={StaticResource BoolToVis}}"/>
 
         <Border Grid.Row="2" Margin="0,8,0,0" BorderBrush="Gray"
                 BorderThickness="1" Padding="8">
