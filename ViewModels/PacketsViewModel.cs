@@ -10,6 +10,7 @@ using Курсовой_проект.Data;
 using Курсовой_проект.Logic;
 using Курсовой_проект.Models;
 using System.ComponentModel;
+using System.Globalization;
 
 namespace Курсовой_проект.ViewModels;
 
@@ -323,6 +324,76 @@ public partial class PacketsViewModel : ObservableObject
     {
         _db.SaveChanges();
         StatusText = "Изменения сохранены в базе";
+    }
+
+    [RelayCommand]
+    private void ExportCsv()
+    {
+        if (Packets.Count == 0)
+        {
+            StatusText = "Нечего экспортировать: таблица пустая";
+            return;
+        }
+
+        var dialog = new SaveFileDialog
+        {
+            Title = "Экспорт пакетов в CSV",
+            Filter = "CSV files (*.csv)|*.csv|All files (*.*)|*.*",
+            FileName = $"packets_{DateTime.Now:yyyyMMdd_HHmmss}.csv"
+        };
+
+        if (dialog.ShowDialog() != true)
+            return;
+
+        try
+        {
+            var sb = new StringBuilder();
+            sb.AppendLine("Timestamp,SourceIp,SourcePort,DestIp,DestPort,Protocol,Length,Ttl,Flags,Payload");
+
+            foreach (var p in Packets)
+            {
+                string timestamp = p.Timestamp.ToString(
+                    "yyyy-MM-dd HH:mm:ss.fff", CultureInfo.InvariantCulture);
+
+                string payload = Encoding.UTF8.GetString(p.Payload);
+
+                sb.Append(timestamp).Append(',');
+                sb.Append(Escape(p.SourceIp)).Append(',');
+                sb.Append(p.SourcePort?.ToString() ?? "").Append(',');
+                sb.Append(Escape(p.DestIp)).Append(',');
+                sb.Append(p.DestPort?.ToString() ?? "").Append(',');
+                sb.Append(Escape(p.ProtocolName)).Append(',');
+                sb.Append(p.Length).Append(',');
+                sb.Append(p.Ttl).Append(',');
+                sb.Append(Escape(p.Flags)).Append(',');
+                sb.Append(Escape(payload));
+                sb.AppendLine();
+            }
+
+            File.WriteAllText(dialog.FileName, sb.ToString(), Encoding.UTF8);
+
+            StatusText = $"Экспортировано {Packets.Count} пакетов в {Path.GetFileName(dialog.FileName)}";
+        }
+        catch (Exception ex)
+        {
+            StatusText = $"Ошибка экспорта: {ex.Message}";
+        }
+    }
+
+    private static string Escape(string? value)
+    {
+        if (string.IsNullOrEmpty(value))
+            return "";
+
+        bool needQuotes = value.Contains(',') ||
+                          value.Contains('"') ||
+                          value.Contains('\n') ||
+                          value.Contains('\r');
+
+        if (!needQuotes)
+            return value;
+
+        return "\"" + value.Replace("\"", "\"\"") + "\"";
     }
 
     [RelayCommand]

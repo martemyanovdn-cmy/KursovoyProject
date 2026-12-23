@@ -22,6 +22,8 @@
                     Command="{Binding RefreshCommand}"/>
             <Button Content="Импорт CSV" Padding="10,4" Margin="0,0,6,0"
                     Command="{Binding ImportCsvCommand}"/>
+            <Button Content="Экспорт CSV" Padding="10,4" Margin="0,0,6,0"
+                    Command="{Binding ExportCsvCommand}"/>
             <Button Content="Сохранить" Padding="10,4" Margin="0,0,6,0"
                     Command="{Binding SaveCommand}"/>
             <Button Content="Удалить выбранные" Padding="10,4"
