@@ -1,9 +1,11 @@
 ﻿using System.Collections;
 using System.Collections.ObjectModel;
+using System.IO;
 using System.Text;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Win32;
 using Курсовой_проект.Data;
 using Курсовой_проект.Logic;
 using Курсовой_проект.Models;
@@ -81,8 +83,11 @@ public partial class PacketsViewModel : ObservableObject
     {
         IEnumerable<Packet> q = _all;
 
-        if (SelectedProtocolFilter != "Все")
+        if (!string.IsNullOrWhiteSpace(SelectedProtocolFilter) &&
+            SelectedProtocolFilter != "Все")
+        {
             q = q.Where(p => p.ProtocolName == SelectedProtocolFilter);
+        }
 
         if (!string.IsNullOrWhiteSpace(SearchIp))
         {
@@ -120,64 +125,160 @@ public partial class PacketsViewModel : ObservableObject
     [RelayCommand]
     private void Generate()
     {
-        var protocols = _db.Protocols.ToList();
-        if (protocols.Count == 0)
+        try
         {
-            StatusText = "В базе нет протоколов";
-            return;
-        }
-
-        var capture = new Capture
-        {
-            Name = $"Сессия {DateTime.Now:dd.MM.yyyy HH:mm:ss}",
-            CreatedAt = DateTime.Now,
-            Source = "Generated",
-            Description = "Сгенерированные тестовые пакеты"
-        };
-
-        var templates = new (string Proto, string Ip, int? Port, string? Flags, string Payload)[]
-        {
-            ("TCP",  "93.184.216.34", 443, "SYN", ""),
-            ("TCP",  "93.184.216.34", 443, "ACK", ""),
-            ("UDP",  "192.168.0.1",   5353, null, "hello"),
-            ("ICMP", "192.168.0.1",   null, null, "abcdefgh"),
-            ("DNS",  "8.8.8.8",       53,  null, "example.com"),
-            ("HTTP", "93.184.216.34", 80,  "PSH, ACK", "GET /index.html HTTP/1.1"),
-        };
-
-        var rnd = new Random();
-        var time = DateTime.Now;
-        var packets = new List<Packet>();
-
-        for (int i = 0; i < 100; i++)
-        {
-            var t = templates[rnd.Next(templates.Length)];
-            var protocol = protocols.First(p => p.Name == t.Proto);
-            var payload = Encoding.ASCII.GetBytes(t.Payload);
-            time = time.AddMilliseconds(rnd.Next(100, 900));
-
-            packets.Add(new Packet
+            var protocols = _db.Protocols.ToList();
+            if (protocols.Count == 0)
             {
-                Capture = capture,
-                Protocol = protocol,
-                Timestamp = time,
-                SourceIp = "192.168.0.5",
-                DestIp = t.Ip,
-                SourcePort = t.Port is null ? null : rnd.Next(49152, 65535),
-                DestPort = t.Port,
-                Length = 54 + payload.Length,
-                Ttl = rnd.Next(2) == 0 ? 64 : 128,
-                Flags = t.Flags,
-                Payload = payload
-            });
+                StatusText = "В базе нет протоколов";
+                return;
+            }
+
+            var capture = new Capture
+            {
+                Name = $"Сессия {DateTime.Now:dd.MM.yyyy HH:mm:ss}",
+                CreatedAt = DateTime.Now,
+                Source = "Generated",
+                Description = "Сгенерированные тестовые пакеты"
+            };
+
+            var templates = new (string Proto, string Ip, int? Port, string? Flags, string Payload)[]
+            {
+                ("TCP",  "93.184.216.34", 443, "SYN", ""),
+                ("TCP",  "93.184.216.34", 443, "ACK", ""),
+                ("UDP",  "192.168.0.1",   5353, null, "hello"),
+                ("ICMP", "192.168.0.1",   null, null, "abcdefgh"),
+                ("DNS",  "8.8.8.8",       53,  null, "example.com"),
+                ("HTTP", "93.184.216.34", 80,  "PSH, ACK", "GET /index.html HTTP/1.1"),
+            };
+
+            var rnd = new Random();
+            var time = DateTime.Now;
+            var packets = new List<Packet>();
+
+            for (int i = 0; i < 100; i++)
+            {
+                var t = templates[rnd.Next(templates.Length)];
+                var protocol = protocols.First(p => p.Name == t.Proto);
+                var payload = Encoding.ASCII.GetBytes(t.Payload);
+                time = time.AddMilliseconds(rnd.Next(100, 900));
+
+                packets.Add(new Packet
+                {
+                    Capture = capture,
+                    Protocol = protocol,
+                    Timestamp = time,
+                    SourceIp = "192.168.0.5",
+                    DestIp = t.Ip,
+                    SourcePort = t.Port is null ? null : rnd.Next(49152, 65535),
+                    DestPort = t.Port,
+                    Length = 54 + payload.Length,
+                    Ttl = rnd.Next(2) == 0 ? 64 : 128,
+                    Flags = t.Flags,
+                    Payload = payload
+                });
+            }
+
+            _db.Captures.Add(capture);
+            _db.Packets.AddRange(packets);
+            _db.SaveChanges();
+
+            LoadFromDb();
+            StatusText = $"Сгенерировано {packets.Count} пакетов и сохранено в БД";
         }
+        catch (Exception ex)
+        {
+            StatusText = $"Ошибка генерации: {ex.Message}";
+        }
+    }
 
-        _db.Captures.Add(capture);
-        _db.Packets.AddRange(packets);
-        _db.SaveChanges();
+    [RelayCommand]
+    private void ImportCsv()
+    {
+        var dialog = new OpenFileDialog
+        {
+            Title = "Импорт пакетов из CSV",
+            Filter = "CSV files (*.csv)|*.csv|All files (*.*)|*.*"
+        };
 
-        LoadFromDb();
-        StatusText = $"Сгенерировано {packets.Count} пакетов и сохранено в БД";
+        if (dialog.ShowDialog() != true)
+            return;
+
+        try
+        {
+            var rows = CsvImporter.Load(dialog.FileName);
+
+            if (rows.Count == 0)
+            {
+                StatusText = "В файле нет подходящих строк";
+                return;
+            }
+
+            var capture = new Capture
+            {
+                Name = $"Импорт {Path.GetFileName(dialog.FileName)}",
+                CreatedAt = DateTime.Now,
+                Source = "CSV",
+                Description = $"Импортировано из {dialog.FileName}"
+            };
+
+            var protocols = _db.Protocols.ToList();
+            var packets = new List<Packet>();
+
+            foreach (var row in rows)
+            {
+                string protoName = string.IsNullOrWhiteSpace(row.Protocol)
+                    ? "Unknown"
+                    : row.Protocol.Trim();
+
+                var protocol = protocols.FirstOrDefault(p =>
+                    p.Name.Equals(protoName, StringComparison.OrdinalIgnoreCase));
+
+                if (protocol is null)
+                {
+                    protocol = new Protocol { Name = protoName, Layer = 0 };
+                    _db.Protocols.Add(protocol);
+                    protocols.Add(protocol);
+                }
+
+                var payload = Encoding.UTF8.GetBytes(row.Payload);
+
+                packets.Add(new Packet
+                {
+                    Capture = capture,
+                    Protocol = protocol,
+                    Timestamp = row.Timestamp,
+                    SourceIp = row.SourceIp,
+                    DestIp = row.DestIp,
+                    SourcePort = row.SourcePort,
+                    DestPort = row.DestPort,
+                    Length = row.Length > 0 ? row.Length : 54 + payload.Length,
+                    Ttl = row.Ttl,
+                    Flags = row.Flags,
+                    Payload = payload
+                });
+            }
+
+            _db.Captures.Add(capture);
+            _db.Packets.AddRange(packets);
+            _db.SaveChanges();
+
+            string currentFilter = SelectedProtocolFilter ?? "Все";
+
+            LoadProtocolFilters();
+
+            SelectedProtocolFilter = ProtocolFilters.Contains(currentFilter)
+                ? currentFilter
+                : "Все";
+
+            LoadFromDb();
+
+            StatusText = $"Импортировано {packets.Count} пакетов из {Path.GetFileName(dialog.FileName)}";
+        }
+        catch (Exception ex)
+        {
+            StatusText = $"Ошибка импорта: {ex.Message}";
+        }
     }
 
     [RelayCommand]
@@ -191,11 +292,18 @@ public partial class PacketsViewModel : ObservableObject
             return;
         }
 
-        _db.Packets.RemoveRange(items);
-        _db.SaveChanges();
+        try
+        {
+            _db.Packets.RemoveRange(items);
+            _db.SaveChanges();
 
-        LoadFromDb();
-        StatusText = $"Удалено пакетов: {items.Count}";
+            LoadFromDb();
+            StatusText = $"Удалено пакетов: {items.Count}";
+        }
+        catch (Exception ex)
+        {
+            StatusText = $"Ошибка удаления: {ex.Message}";
+        }
     }
 
     [RelayCommand]

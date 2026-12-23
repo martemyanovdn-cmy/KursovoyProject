@@ -1,5 +1,7 @@
-﻿using System.IO;
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
+using System.Diagnostics;
+using System.IO;
 using Курсовой_проект.Models;
 
 namespace Курсовой_проект.Data;
@@ -14,7 +16,10 @@ public class AppDbContext : DbContext
     protected override void OnConfiguring(DbContextOptionsBuilder options)
     {
         string path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "traffic.db");
-        options.UseSqlite($"Data Source={path}");
+        options
+            .UseSqlite($"Data Source={path}")
+            .LogTo(message => Debug.WriteLine(message), LogLevel.Information)
+            .EnableSensitiveDataLogging();
     }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
