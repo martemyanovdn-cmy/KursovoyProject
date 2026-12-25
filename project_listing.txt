@@ -1,0 +1,1963 @@
+﻿
+===== FILE: C:\Users\Легион\source\repos\KursovoyProject\App.xaml =====
+
+<Application x:Class="Курсовой_проект.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:Курсовой_проект"
+             StartupUri="MainWindow.xaml">
+    <Application.Resources>
+         
+    </Application.Resources>
+</Application>
+
+
+===== FILE: C:\Users\Легион\source\repos\KursovoyProject\App.xaml.cs =====
+
+using System.Configuration;
+using System.Data;
+using System.Windows;
+using Курсовой_проект.Data;
+
+namespace Курсовой_проект
+{
+    /// <summary>
+    /// Interaction logic for App.xaml
+    /// </summary>
+    public partial class App : Application
+    {
+        protected override void OnStartup(StartupEventArgs e)
+        {
+            base.OnStartup(e);
+            DbInitializer.Initialize();
+        }
+    }
+
+}
+
+
+===== FILE: C:\Users\Легион\source\repos\KursovoyProject\AssemblyInfo.cs =====
+
+using System.Windows;
+
+[assembly: ThemeInfo(
+    ResourceDictionaryLocation.None,            //where theme specific resource dictionaries are located
+                                                //(used if a resource is not found in the page,
+                                                // or application resource dictionaries)
+    ResourceDictionaryLocation.SourceAssembly   //where the generic resource dictionary is located
+                                                //(used if a resource is not found in the page,
+                                                // app, or any theme specific resource dictionaries)
+)]
+
+
+===== FILE: C:\Users\Легион\source\repos\KursovoyProject\MainWindow.xaml =====
+
+<Window x:Class="Курсовой_проект.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:Курсовой_проект.ViewModels"
+        xmlns:views="clr-namespace:Курсовой_проект.Views"
+        Title="Анализатор сетевого трафика"
+        Width="1280" Height="720" MinWidth="1000" MinHeight="600">
+
+    <Window.DataContext>
+        <vm:MainViewModel/>
+    </Window.DataContext>
+
+    <Window.Resources>
+        <views:PageToVisibilityConverter x:Key="PageToVisibility"/>
+    </Window.Resources>
+
+    <DockPanel>
+        <StackPanel DockPanel.Dock="Left" Width="160" Background="#E3E8F0">
+            <TextBlock Text="МЕНЮ" FontWeight="Bold" Margin="10"/>
+            <Button Content="Пакеты" Margin="8,4" Padding="8"
+                    Command="{Binding ShowCommand}"
+                    CommandParameter="{x:Static vm:AppPage.Packets}"/>
+            <Button Content="Сессии" Margin="8,4" Padding="8"
+                    Command="{Binding ShowCommand}"
+                    CommandParameter="{x:Static vm:AppPage.Captures}"/>
+            <Button Content="Статистика" Margin="8,4" Padding="8"
+                    Command="{Binding ShowCommand}"
+                    CommandParameter="{x:Static vm:AppPage.Stats}"/>
+        </StackPanel>
+
+        <Grid>
+            <views:PacketsView
+                Visibility="{Binding DataContext.CurrentPage,
+                    RelativeSource={RelativeSource AncestorType=Window},
+                    Converter={StaticResource PageToVisibility},
+                    ConverterParameter=Packets}"/>
+            <views:CapturesView
+                Visibility="{Binding DataContext.CurrentPage,
+                    RelativeSource={RelativeSource AncestorType=Window},
+                    Converter={StaticResource PageToVisibility},
+                    ConverterParameter=Captures}"/>
+            <views:StatsView
+                Visibility="{Binding DataContext.CurrentPage,
+                    RelativeSource={RelativeSource AncestorType=Window},
+                    Converter={StaticResource PageToVisibility},
+                    ConverterParameter=Stats}"/>
+        </Grid>
+    </DockPanel>
+</Window>
+
+===== FILE: C:\Users\Легион\source\repos\KursovoyProject\MainWindow.xaml.cs =====
+
+using System.Text;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Data;
+using System.Windows.Documents;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Windows.Navigation;
+using System.Windows.Shapes;
+
+namespace Курсовой_проект
+{
+    /// <summary>
+    /// Interaction logic for MainWindow.xaml
+    /// </summary>
+    public partial class MainWindow : Window
+    {
+        public MainWindow()
+        {
+            InitializeComponent();
+        }
+    }
+}
+
+===== FILE: C:\Users\Легион\source\repos\KursovoyProject\Курсовой проект - Копировать.csproj =====
+
+<!-- Корневой элемент проекта. -->
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<!-- Группа основных настроек сборки. -->
+  <PropertyGroup>
+	  
+	  <!-- Тип приложения: WinExe — оконное приложение Windows без чёрной консоли. -->
+    <OutputType>WinExe</OutputType>
+	  
+	  <!-- Целевая платформа: .NET 8 для Windows. -->
+    <TargetFramework>net8.0-windows</TargetFramework>
+
+	  <!-- Пространство имён по умолчанию для новых файлов -->
+    <RootNamespace>Курсовой_проект</RootNamespace>
+	  
+	  <!-- Включает проверку nullable-ссылок: компилятор предупреждает о возможном null. -->
+    <Nullable>enable</Nullable>
+
+	  <!-- Включает автоматические using-и, чтобы не писать некоторые подключения вручную. -->
+    <ImplicitUsings>enable</ImplicitUsings>
+
+	  <!-- Включает поддержку WPF: окна, кнопки, таблицы, XAML. -->
+    <UseWPF>true</UseWPF>
+	  
+  </PropertyGroup>
+
+	<!-- Группа подключённых NuGet-пакетов. -->
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="8.0.11" />
+  </ItemGroup>
+
+	<!-- Папки отображаются в обозревателе решений, даже если они пустые -->
+  <ItemGroup>
+    <Folder Include="Views\" />
+  </ItemGroup>
+
+</Project>
+
+
+===== FILE: C:\Users\Легион\source\repos\KursovoyProject\Курсовой проект.csproj =====
+
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <RootNamespace>Курсовой_проект</RootNamespace>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="8.0.11" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Views\" />
+    <Folder Include="Messages\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="Курсовой проект - Копировать.csproj" />
+  </ItemGroup>
+
+</Project>
+
+
+===== FILE: C:\Users\Легион\source\repos\KursovoyProject\Курсовой проект_1nqcmhc2_wpftmp.csproj =====
+
+<Project>
+  <PropertyGroup>
+    <AssemblyName>РљСѓСЂСЃРѕРІРѕР№ РїСЂРѕРµРєС‚</AssemblyName>
+    <IntermediateOutputPath>obj\Debug\</IntermediateOutputPath>
+    <BaseIntermediateOutputPath>obj\</BaseIntermediateOutputPath>
+    <MSBuildProjectExtensionsPath>C:\Users\Р›РµРіРёРѕРЅ\Source\Repos\KursovoyProject\obj\</MSBuildProjectExtensionsPath>
+    <_TargetAssemblyProjectName>РљСѓСЂСЃРѕРІРѕР№ РїСЂРѕРµРєС‚</_TargetAssemblyProjectName>
+    <RootNamespace>РљСѓСЂСЃРѕРІРѕР№_РїСЂРѕРµРєС‚</RootNamespace>
+  </PropertyGroup>
+  <Import Project="Sdk.props" Sdk="Microsoft.NET.Sdk" />
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <RootNamespace>РљСѓСЂСЃРѕРІРѕР№_РїСЂРѕРµРєС‚</RootNamespace>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="8.0.11" />
+  </ItemGroup>
+  <ItemGroup>
+    <Folder Include="Data\" />
+    <Folder Include="ViewModels\" />
+    <Folder Include="Views\" />
+    <Folder Include="Messages\" />
+  </ItemGroup>
+  <ItemGroup>
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.WindowsDesktop.App.Ref\8.0.31\ref\net8.0\Accessibility.dll" />
+    <ReferencePath Include="C:\Users\Р›РµРіРёРѕРЅ\.nuget\packages\communitytoolkit.mvvm\8.4.0\lib\net8.0\CommunityToolkit.Mvvm.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\Microsoft.CSharp.dll" />
+    <ReferencePath Include="C:\Users\Р›РµРіРёРѕРЅ\.nuget\packages\microsoft.data.sqlite.core\8.0.11\lib\net8.0\Microsoft.Data.Sqlite.dll" />
+    <ReferencePath Include="C:\Users\Р›РµРіРёРѕРЅ\.nuget\packages\microsoft.entityframeworkcore.abstractions\8.0.11\lib\net8.0\Microsoft.EntityFrameworkCore.Abstractions.dll" />
+    <ReferencePath Include="C:\Users\Р›РµРіРёРѕРЅ\.nuget\packages\microsoft.entityframeworkcore\8.0.11\lib\net8.0\Microsoft.EntityFrameworkCore.dll" />
+    <ReferencePath Include="C:\Users\Р›РµРіРёРѕРЅ\.nuget\packages\microsoft.entityframeworkcore.relational\8.0.11\lib\net8.0\Microsoft.EntityFrameworkCore.Relational.dll" />
+    <ReferencePath Include="C:\Users\Р›РµРіРёРѕРЅ\.nuget\packages\microsoft.entityframeworkcore.sqlite.core\8.0.11\lib\net8.0\Microsoft.EntityFrameworkCore.Sqlite.dll" />
+    <ReferencePath Include="C:\Users\Р›РµРіРёРѕРЅ\.nuget\packages\microsoft.extensions.caching.abstractions\8.0.0\lib\net8.0\Microsoft.Extensions.Caching.Abstractions.dll" />
+    <ReferencePath Include="C:\Users\Р›РµРіРёРѕРЅ\.nuget\packages\microsoft.extensions.caching.memory\8.0.1\lib\net8.0\Microsoft.Extensions.Caching.Memory.dll" />
+    <ReferencePath Include="C:\Users\Р›РµРіРёРѕРЅ\.nuget\packages\microsoft.extensions.configuration.abstractions\8.0.0\lib\net8.0\Microsoft.Extensions.Configuration.Abstractions.dll" />
+    <ReferencePath Include="C:\Users\Р›РµРіРёРѕРЅ\.nuget\packages\microsoft.extensions.dependencyinjection.abstractions\8.0.2\lib\net8.0\Microsoft.Extensions.DependencyInjection.Abstractions.dll" />
+    <ReferencePath Include="C:\Users\Р›РµРіРёРѕРЅ\.nuget\packages\microsoft.extensions.dependencyinjection\8.0.1\lib\net8.0\Microsoft.Extensions.DependencyInjection.dll" />
+    <ReferencePath Include="C:\Users\Р›РµРіРёРѕРЅ\.nuget\packages\microsoft.extensions.dependencymodel\8.0.2\lib\net8.0\Microsoft.Extensions.DependencyModel.dll" />
+    <ReferencePath Include="C:\Users\Р›РµРіРёРѕРЅ\.nuget\packages\microsoft.extensions.logging.abstractions\8.0.2\lib\net8.0\Microsoft.Extensions.Logging.Abstractions.dll" />
+    <ReferencePath Include="C:\Users\Р›РµРіРёРѕРЅ\.nuget\packages\microsoft.extensions.logging\8.0.1\lib\net8.0\Microsoft.Extensions.Logging.dll" />
+    <ReferencePath Include="C:\Users\Р›РµРіРёРѕРЅ\.nuget\packages\microsoft.extensions.options\8.0.2\lib\net8.0\Microsoft.Extensions.Options.dll" />
+    <ReferencePath Include="C:\Users\Р›РµРіРёРѕРЅ\.nuget\packages\microsoft.extensions.primitives\8.0.0\lib\net8.0\Microsoft.Extensions.Primitives.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\Microsoft.VisualBasic.Core.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\Microsoft.VisualBasic.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\Microsoft.Win32.Primitives.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.WindowsDesktop.App.Ref\8.0.31\ref\net8.0\Microsoft.Win32.Registry.AccessControl.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\Microsoft.Win32.Registry.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.WindowsDesktop.App.Ref\8.0.31\ref\net8.0\Microsoft.Win32.SystemEvents.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\mscorlib.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\netstandard.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.WindowsDesktop.App.Ref\8.0.31\ref\net8.0\PresentationCore.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.WindowsDesktop.App.Ref\8.0.31\ref\net8.0\PresentationFramework.Aero.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.WindowsDesktop.App.Ref\8.0.31\ref\net8.0\PresentationFramework.Aero2.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.WindowsDesktop.App.Ref\8.0.31\ref\net8.0\PresentationFramework.AeroLite.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.WindowsDesktop.App.Ref\8.0.31\ref\net8.0\PresentationFramework.Classic.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.WindowsDesktop.App.Ref\8.0.31\ref\net8.0\PresentationFramework.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.WindowsDesktop.App.Ref\8.0.31\ref\net8.0\PresentationFramework.Luna.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.WindowsDesktop.App.Ref\8.0.31\ref\net8.0\PresentationFramework.Royale.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.WindowsDesktop.App.Ref\8.0.31\ref\net8.0\PresentationUI.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.WindowsDesktop.App.Ref\8.0.31\ref\net8.0\ReachFramework.dll" />
+    <ReferencePath Include="C:\Users\Р›РµРіРёРѕРЅ\.nuget\packages\sqlitepclraw.bundle_e_sqlite3\2.1.6\lib\netstandard2.0\SQLitePCLRaw.batteries_v2.dll" />
+    <ReferencePath Include="C:\Users\Р›РµРіРёРѕРЅ\.nuget\packages\sqlitepclraw.core\2.1.6\lib\netstandard2.0\SQLitePCLRaw.core.dll" />
+    <ReferencePath Include="C:\Users\Р›РµРіРёРѕРЅ\.nuget\packages\sqlitepclraw.provider.e_sqlite3\2.1.6\lib\net6.0-windows7.0\SQLitePCLRaw.provider.e_sqlite3.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.AppContext.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Buffers.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.WindowsDesktop.App.Ref\8.0.31\ref\net8.0\System.CodeDom.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Collections.Concurrent.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Collections.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Collections.Immutable.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Collections.NonGeneric.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Collections.Specialized.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.ComponentModel.Annotations.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.ComponentModel.DataAnnotations.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.ComponentModel.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.ComponentModel.EventBasedAsync.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.ComponentModel.Primitives.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.ComponentModel.TypeConverter.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.WindowsDesktop.App.Ref\8.0.31\ref\net8.0\System.Configuration.ConfigurationManager.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Configuration.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Console.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Core.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Data.Common.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Data.DataSetExtensions.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Data.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Diagnostics.Contracts.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Diagnostics.Debug.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Diagnostics.DiagnosticSource.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.WindowsDesktop.App.Ref\8.0.31\ref\net8.0\System.Diagnostics.EventLog.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Diagnostics.FileVersionInfo.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.WindowsDesktop.App.Ref\8.0.31\ref\net8.0\System.Diagnostics.PerformanceCounter.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Diagnostics.Process.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Diagnostics.StackTrace.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Diagnostics.TextWriterTraceListener.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Diagnostics.Tools.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Diagnostics.TraceSource.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Diagnostics.Tracing.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.WindowsDesktop.App.Ref\8.0.31\ref\net8.0\System.DirectoryServices.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Drawing.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Drawing.Primitives.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Dynamic.Runtime.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Formats.Asn1.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Formats.Tar.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Globalization.Calendars.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Globalization.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Globalization.Extensions.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.IO.Compression.Brotli.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.IO.Compression.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.IO.Compression.FileSystem.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.IO.Compression.ZipFile.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.IO.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.IO.FileSystem.AccessControl.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.IO.FileSystem.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.IO.FileSystem.DriveInfo.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.IO.FileSystem.Primitives.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.IO.FileSystem.Watcher.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.IO.IsolatedStorage.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.IO.MemoryMappedFiles.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.WindowsDesktop.App.Ref\8.0.31\ref\net8.0\System.IO.Packaging.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.IO.Pipes.AccessControl.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.IO.Pipes.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.IO.UnmanagedMemoryStream.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Linq.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Linq.Expressions.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Linq.Parallel.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Linq.Queryable.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Memory.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Net.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Net.Http.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Net.Http.Json.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Net.HttpListener.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Net.Mail.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Net.NameResolution.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Net.NetworkInformation.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Net.Ping.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Net.Primitives.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Net.Quic.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Net.Requests.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Net.Security.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Net.ServicePoint.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Net.Sockets.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Net.WebClient.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Net.WebHeaderCollection.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Net.WebProxy.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Net.WebSockets.Client.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Net.WebSockets.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Numerics.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Numerics.Vectors.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.ObjectModel.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.WindowsDesktop.App.Ref\8.0.31\ref\net8.0\System.Printing.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Reflection.DispatchProxy.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Reflection.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Reflection.Emit.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Reflection.Emit.ILGeneration.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Reflection.Emit.Lightweight.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Reflection.Extensions.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Reflection.Metadata.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Reflection.Primitives.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Reflection.TypeExtensions.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.WindowsDesktop.App.Ref\8.0.31\ref\net8.0\System.Resources.Extensions.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Resources.Reader.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Resources.ResourceManager.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Resources.Writer.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Runtime.CompilerServices.Unsafe.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Runtime.CompilerServices.VisualC.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Runtime.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Runtime.Extensions.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Runtime.Handles.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Runtime.InteropServices.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Runtime.InteropServices.JavaScript.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Runtime.InteropServices.RuntimeInformation.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Runtime.Intrinsics.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Runtime.Loader.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Runtime.Numerics.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Runtime.Serialization.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Runtime.Serialization.Formatters.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Runtime.Serialization.Json.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Runtime.Serialization.Primitives.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Runtime.Serialization.Xml.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Security.AccessControl.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Security.Claims.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Security.Cryptography.Algorithms.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Security.Cryptography.Cng.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Security.Cryptography.Csp.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Security.Cryptography.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Security.Cryptography.Encoding.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Security.Cryptography.OpenSsl.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.WindowsDesktop.App.Ref\8.0.31\ref\net8.0\System.Security.Cryptography.Pkcs.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Security.Cryptography.Primitives.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.WindowsDesktop.App.Ref\8.0.31\ref\net8.0\System.Security.Cryptography.ProtectedData.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Security.Cryptography.X509Certificates.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.WindowsDesktop.App.Ref\8.0.31\ref\net8.0\System.Security.Cryptography.Xml.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Security.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.WindowsDesktop.App.Ref\8.0.31\ref\net8.0\System.Security.Permissions.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Security.Principal.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Security.Principal.Windows.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Security.SecureString.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.ServiceModel.Web.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.ServiceProcess.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Text.Encoding.CodePages.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Text.Encoding.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Text.Encoding.Extensions.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Text.Encodings.Web.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Text.Json.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Text.RegularExpressions.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.WindowsDesktop.App.Ref\8.0.31\ref\net8.0\System.Threading.AccessControl.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Threading.Channels.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Threading.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Threading.Overlapped.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Threading.Tasks.Dataflow.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Threading.Tasks.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Threading.Tasks.Extensions.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Threading.Tasks.Parallel.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Threading.Thread.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Threading.ThreadPool.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Threading.Timer.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Transactions.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Transactions.Local.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.ValueTuple.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Web.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Web.HttpUtility.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.WindowsDesktop.App.Ref\8.0.31\ref\net8.0\System.Windows.Controls.Ribbon.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Windows.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.WindowsDesktop.App.Ref\8.0.31\ref\net8.0\System.Windows.Extensions.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.WindowsDesktop.App.Ref\8.0.31\ref\net8.0\System.Windows.Input.Manipulations.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.WindowsDesktop.App.Ref\8.0.31\ref\net8.0\System.Windows.Presentation.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.WindowsDesktop.App.Ref\8.0.31\ref\net8.0\System.Xaml.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Xml.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Xml.Linq.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Xml.ReaderWriter.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Xml.Serialization.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Xml.XDocument.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Xml.XmlDocument.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Xml.XmlSerializer.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Xml.XPath.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\ref\net8.0\System.Xml.XPath.XDocument.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.WindowsDesktop.App.Ref\8.0.31\ref\net8.0\UIAutomationClient.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.WindowsDesktop.App.Ref\8.0.31\ref\net8.0\UIAutomationClientSideProviders.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.WindowsDesktop.App.Ref\8.0.31\ref\net8.0\UIAutomationProvider.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.WindowsDesktop.App.Ref\8.0.31\ref\net8.0\UIAutomationTypes.dll" />
+    <ReferencePath Include="C:\Program Files\dotnet\packs\Microsoft.WindowsDesktop.App.Ref\8.0.31\ref\net8.0\WindowsBase.dll" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="C:\Users\Р›РµРіРёРѕРЅ\Source\Repos\KursovoyProject\obj\Debug\net8.0-windows\MainWindow.g.cs" />
+    <Compile Include="C:\Users\Р›РµРіРёРѕРЅ\Source\Repos\KursovoyProject\obj\Debug\net8.0-windows\Views\CapturesView.g.cs" />
+    <Compile Include="C:\Users\Р›РµРіРёРѕРЅ\Source\Repos\KursovoyProject\obj\Debug\net8.0-windows\Views\PacketsView.g.cs" />
+    <Compile Include="C:\Users\Р›РµРіРёРѕРЅ\Source\Repos\KursovoyProject\obj\Debug\net8.0-windows\Views\StatsView.g.cs" />
+    <Compile Include="C:\Users\Р›РµРіРёРѕРЅ\Source\Repos\KursovoyProject\obj\Debug\net8.0-windows\App.g.cs" />
+    <Compile Include="C:\Users\Р›РµРіРёРѕРЅ\Source\Repos\KursovoyProject\obj\Debug\net8.0-windows\GeneratedInternalTypeHelper.g.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <Analyzer Include="C:\Program Files\dotnet\sdk\9.0.318\Sdks\Microsoft.NET.Sdk\targets\..\analyzers\Microsoft.CodeAnalysis.CSharp.NetAnalyzers.dll" />
+    <Analyzer Include="C:\Program Files\dotnet\sdk\9.0.318\Sdks\Microsoft.NET.Sdk\targets\..\analyzers\Microsoft.CodeAnalysis.NetAnalyzers.dll" />
+    <Analyzer Include="C:\Users\Р›РµРіРёРѕРЅ\.nuget\packages\communitytoolkit.mvvm\8.4.0\analyzers\dotnet\roslyn4.12\cs\CommunityToolkit.Mvvm.CodeFixers.dll" />
+    <Analyzer Include="C:\Users\Р›РµРіРёРѕРЅ\.nuget\packages\communitytoolkit.mvvm\8.4.0\analyzers\dotnet\roslyn4.12\cs\CommunityToolkit.Mvvm.SourceGenerators.dll" />
+    <Analyzer Include="C:\Users\Р›РµРіРёРѕРЅ\.nuget\packages\microsoft.entityframeworkcore.analyzers\8.0.11\analyzers\dotnet\cs\Microsoft.EntityFrameworkCore.Analyzers.dll" />
+    <Analyzer Include="C:\Users\Р›РµРіРёРѕРЅ\.nuget\packages\microsoft.extensions.logging.abstractions\8.0.2\analyzers\dotnet\roslyn4.4\cs\Microsoft.Extensions.Logging.Generators.dll" />
+    <Analyzer Include="C:\Users\Р›РµРіРёРѕРЅ\.nuget\packages\microsoft.extensions.options\8.0.2\analyzers\dotnet\roslyn4.4\cs\Microsoft.Extensions.Options.SourceGeneration.dll" />
+    <Analyzer Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\analyzers/dotnet/cs/Microsoft.Interop.ComInterfaceGenerator.dll" />
+    <Analyzer Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\analyzers/dotnet/cs/Microsoft.Interop.JavaScript.JSImportGenerator.dll" />
+    <Analyzer Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\analyzers/dotnet/cs/Microsoft.Interop.LibraryImportGenerator.dll" />
+    <Analyzer Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\analyzers/dotnet/cs/Microsoft.Interop.SourceGeneration.dll" />
+    <Analyzer Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\analyzers/dotnet/cs/System.Text.Json.SourceGeneration.dll" />
+    <Analyzer Include="C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Ref\8.0.31\analyzers/dotnet/cs/System.Text.RegularExpressions.Generator.dll" />
+  </ItemGroup>
+  <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk" />
+</Project>
+
+===== FILE: C:\Users\Легион\source\repos\KursovoyProject\Data\AppDbContext.cs =====
+
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
+using System.Diagnostics;
+using System.IO;
+using Курсовой_проект.Models;
+
+namespace Курсовой_проект.Data;
+
+public class AppDbContext : DbContext
+{
+    public DbSet<Packet> Packets => Set<Packet>();
+    public DbSet<Protocol> Protocols => Set<Protocol>();
+    public DbSet<Capture> Captures => Set<Capture>();
+    public DbSet<ImportLog> ImportLogs => Set<ImportLog>();
+
+    protected override void OnConfiguring(DbContextOptionsBuilder options)
+    {
+        string path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "traffic.db");
+        options
+            .UseSqlite($"Data Source={path}")
+            .LogTo(message => Debug.WriteLine(message), LogLevel.Information)
+            .EnableSensitiveDataLogging();
+    }
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<Packet>()
+            .HasOne(p => p.Protocol)
+            .WithMany()
+            .HasForeignKey(p => p.ProtocolId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<Packet>()
+            .HasOne(p => p.Capture)
+            .WithMany(c => c.Packets)
+            .HasForeignKey(p => p.CaptureId)
+            .OnDelete(DeleteBehavior.Cascade);
+    }
+}
+
+===== FILE: C:\Users\Легион\source\repos\KursovoyProject\Data\DbInitializer.cs =====
+
+using Курсовой_проект.Models;
+
+namespace Курсовой_проект.Data;
+
+public static class DbInitializer
+{
+    public static void Initialize()
+    {
+        using var db = new AppDbContext();
+        db.Database.EnsureCreated();
+
+        if (!db.Protocols.Any())
+        {
+            db.Protocols.AddRange(
+                new Protocol { Name = "TCP", Layer = 4 },
+                new Protocol { Name = "UDP", Layer = 4 },
+                new Protocol { Name = "ICMP", Layer = 3 },
+                new Protocol { Name = "DNS", Layer = 7, DefaultPort = 53 },
+                new Protocol { Name = "HTTP", Layer = 7, DefaultPort = 80 }
+            );
+            db.SaveChanges();
+        }
+    }
+}
+
+===== FILE: C:\Users\Легион\source\repos\KursovoyProject\Logic\CsvImporter.cs =====
+
+using System.Globalization;
+using System.IO;
+using System.Text;
+
+namespace Курсовой_проект.Logic;
+
+public record CsvPacketRow(
+    DateTime Timestamp,
+    string SourceIp,
+    int? SourcePort,
+    string DestIp,
+    int? DestPort,
+    string Protocol,
+    int Length,
+    int Ttl,
+    string? Flags,
+    string Payload);
+
+public static class CsvImporter
+{
+    public static List<CsvPacketRow> Load(string path)
+    {
+        var rows = new List<CsvPacketRow>();
+        var lines = File.ReadAllLines(path);
+
+        if (lines.Length == 0)
+            return rows;
+
+        int start = lines[0].Contains("SourceIp", StringComparison.OrdinalIgnoreCase) ? 1 : 0;
+
+        for (int i = start; i < lines.Length; i++)
+        {
+            string line = lines[i].Trim();
+            if (line.Length == 0)
+                continue;
+
+            var parts = SplitLine(line);
+            if (parts.Length < 9)
+                continue;
+
+            if (!DateTime.TryParse(parts[0], CultureInfo.InvariantCulture,
+                    DateTimeStyles.None, out var timestamp))
+                timestamp = DateTime.Now;
+
+            string sourceIp = parts[1];
+            int? sourcePort = ParsePort(parts[2]);
+            string destIp = parts[3];
+            int? destPort = ParsePort(parts[4]);
+            string protocol = parts[5];
+            int length = int.TryParse(parts[6], out var len) ? len : 0;
+            int ttl = int.TryParse(parts[7], out var t) ? t : 64;
+            string? flags = string.IsNullOrWhiteSpace(parts[8]) ? null : parts[8];
+            string payload = parts.Length > 9 ? parts[9] : "";
+
+            rows.Add(new CsvPacketRow(
+                timestamp, sourceIp, sourcePort, destIp, destPort,
+                protocol, length, ttl, flags, payload));
+        }
+
+        return rows;
+    }
+
+    private static int? ParsePort(string value)
+    {
+        return int.TryParse(value, out var port) ? port : null;
+    }
+
+    private static string[] SplitLine(string line)
+    {
+        var result = new List<string>();
+        var current = new StringBuilder();
+        bool inQuotes = false;
+
+        foreach (char c in line)
+        {
+            if (c == '"')
+            {
+                inQuotes = !inQuotes;
+                continue;
+            }
+
+            if (c == ',' && !inQuotes)
+            {
+                result.Add(current.ToString());
+                current.Clear();
+            }
+            else
+            {
+                current.Append(c);
+            }
+        }
+
+        result.Add(current.ToString());
+        return result.ToArray();
+    }
+}
+
+===== FILE: C:\Users\Легион\source\repos\KursovoyProject\Logic\PacketDecoder.cs =====
+
+using System.Text;
+using Курсовой_проект.Models;
+
+namespace Курсовой_проект.Logic;
+
+public static class PacketDecoder
+{
+    public static string Decode(Packet p)
+    {
+        var sb = new StringBuilder();
+        string proto = p.ProtocolName;
+        string text = Encoding.ASCII.GetString(p.Payload);
+
+        sb.AppendLine("IP");
+        sb.AppendLine($"  Источник: {p.SourceIp}");
+        sb.AppendLine($"  Назначение: {p.DestIp}");
+        sb.AppendLine($"  TTL: {p.Ttl}   Длина: {p.Length} байт");
+
+        if (proto is "TCP" or "HTTP")
+        {
+            sb.AppendLine("TCP");
+            sb.AppendLine($"  Порты: {p.SourcePort} → {p.DestPort}");
+            sb.AppendLine($"  Флаги: {p.Flags ?? "-"}");
+        }
+        else if (proto is "UDP" or "DNS")
+        {
+            sb.AppendLine("UDP");
+            sb.AppendLine($"  Порты: {p.SourcePort} → {p.DestPort}");
+        }
+        else if (proto == "ICMP")
+        {
+            sb.AppendLine("ICMP");
+            sb.AppendLine("  Тип: проверка связи (ping)");
+        }
+
+        if (proto == "DNS") { sb.AppendLine("DNS"); sb.AppendLine($"  Запрос имени: {text}"); }
+        if (proto == "HTTP") { sb.AppendLine("HTTP"); sb.AppendLine($"  {text}"); }
+
+        return sb.ToString();
+    }
+
+    public static string HexDump(byte[] data)
+    {
+        var sb = new StringBuilder();
+        for (int i = 0; i < data.Length; i += 8)
+        {
+            var row = data.Skip(i).Take(8).ToArray();
+            string hex = string.Join(" ", row.Select(b => b.ToString("X2"))).PadRight(23);
+            string ascii = new string(row.Select(b => b >= 32 && b < 127 ? (char)b : '.').ToArray());
+            sb.AppendLine($"{i:X4}  {hex}  | {ascii}");
+        }
+        return sb.ToString();
+    }
+}
+
+===== FILE: C:\Users\Легион\source\repos\KursovoyProject\Messages\CaptureSelectedMessage.cs =====
+
+using Курсовой_проект.Models;
+
+namespace Курсовой_проект.Messages;
+
+public record CaptureSelectedMessage(Capture Capture);
+
+
+===== FILE: C:\Users\Легион\source\repos\KursovoyProject\Models\Capture.cs =====
+
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Net.Sockets;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace Курсовой_проект.Models
+{
+    public class Capture
+    {
+        public int Id { get; set; }
+        public string Name { get; set; } = "";
+        public DateTime CreatedAt { get; set; } = DateTime.Now;
+        public string Source { get; set; } = "Generated";
+        public string? Description { get; set; }
+
+        public List<Packet> Packets { get; set; } = new();
+        public List<ImportLog> ImportLogs { get; set; } = new();
+    }
+}
+
+
+===== FILE: C:\Users\Легион\source\repos\KursovoyProject\Models\ImportLog.cs =====
+
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace Курсовой_проект.Models
+{
+    public class ImportLog
+    {
+        public int Id { get; set; }
+        public int CaptureId { get; set; }
+        public string FileName { get; set; } = "";
+        public DateTime ImportedAt { get; set; } = DateTime.Now;
+        public int RowsOk { get; set; }
+        public int RowsFailed { get; set; }
+
+        public Capture? Capture { get; set; }
+    }
+}
+
+
+===== FILE: C:\Users\Легион\source\repos\KursovoyProject\Models\Packet.cs =====
+
+
+namespace Курсовой_проект.Models
+{
+    public class Packet
+    {
+        public int Id { get; set; }
+        public int CaptureId { get; set; }
+        public int ProtocolId { get; set; }
+        public DateTime Timestamp { get; set; }
+        public string SourceIp { get; set; } = "";
+        public string DestIp { get; set; } = "";
+        public int? SourcePort { get; set; }
+        public int? DestPort { get; set; }
+        public int Length { get; set; }
+        public int Ttl { get; set; }
+        public string? Flags { get; set; }
+        public byte[] Payload { get; set; } = Array.Empty<byte>();
+
+        public Capture? Capture { get; set; }
+        public Protocol? Protocol { get; set; }
+
+        public string Source => SourcePort is null ? SourceIp : $"{SourceIp}:{SourcePort}";
+        public string Destination => DestPort is null ? DestIp : $"{DestIp}:{DestPort}";
+        public string ProtocolName => Protocol?.Name ?? "";
+    }
+}
+
+
+===== FILE: C:\Users\Легион\source\repos\KursovoyProject\Models\Protocol.cs =====
+
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace Курсовой_проект.Models
+{
+    public class Protocol
+    {
+        public int Id { get; set; }
+        public string Name { get; set; } = "";
+        public int Layer { get; set; }
+        public int? DefaultPort { get; set; }
+        public string Description { get; set; } = "";
+    }
+}
+
+
+===== FILE: C:\Users\Легион\source\repos\KursovoyProject\ViewModels\CapturesViewModel.cs =====
+
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using Microsoft.EntityFrameworkCore;
+using System.Collections.ObjectModel;
+using System.ComponentModel;
+using System.Windows;
+using Курсовой_проект.Data;
+
+namespace Курсовой_проект.ViewModels;
+
+public record CaptureRow(
+    int Id,
+    string Name,
+    DateTime CreatedAt,
+    string Source,
+    int PacketCount,
+    string? Description);
+
+public partial class CapturesViewModel : ObservableObject
+{
+    private readonly AppDbContext _db = new();
+
+    public ObservableCollection<CaptureRow> Captures { get; } = new();
+
+    [ObservableProperty] private string statusText = "";
+    [ObservableProperty] private string totalText = "";
+    [ObservableProperty] private bool isEmpty;
+
+    public CapturesViewModel()
+    {
+        Load();
+
+        NavigationState.Instance.PropertyChanged += OnNavigationChanged;
+    }
+
+    private void OnNavigationChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(NavigationState.CurrentPage) &&
+            NavigationState.Instance.CurrentPage == AppPage.Captures)
+        {
+            Refresh();
+        }
+    }
+
+    private void Load()
+    {
+        Captures.Clear();
+
+        var rows = _db.Captures
+            .Include(c => c.Packets)
+            .OrderByDescending(c => c.CreatedAt)
+            .Select(c => new CaptureRow(
+                c.Id,
+                c.Name,
+                c.CreatedAt,
+                c.Source,
+                c.Packets.Count,
+                c.Description))
+            .ToList();
+
+        foreach (var row in rows)
+            Captures.Add(row);
+
+        IsEmpty = rows.Count == 0;
+
+        int packets = rows.Sum(r => r.PacketCount);
+        TotalText = $"Сессий: {rows.Count}, пакетов: {packets}";
+        StatusText = rows.Count == 0
+            ? "Сессий пока нет. Сгенерируйте пакеты или импортируйте CSV."
+            : "";
+    }
+
+    [RelayCommand]
+    private void Refresh()
+    {
+        Load();
+        StatusText = "Список сессий обновлён";
+    }
+
+    [RelayCommand]
+    private void Delete(CaptureRow? row)
+    {
+        if (row is null)
+        {
+            StatusText = "Сначала выберите сессию в таблице";
+            return;
+        }
+
+        var result = MessageBox.Show(
+            $"Удалить сессию «{row.Name}» и все её пакеты ({row.PacketCount} шт.)?",
+            "Подтверждение удаления",
+            MessageBoxButton.YesNo,
+            MessageBoxImage.Question);
+
+        if (result != MessageBoxResult.Yes)
+            return;
+
+        try
+        {
+            var capture = _db.Captures.FirstOrDefault(c => c.Id == row.Id);
+            if (capture is null)
+            {
+                StatusText = "Сессия уже удалена";
+                Load();
+                return;
+            }
+
+            _db.Captures.Remove(capture);
+            _db.SaveChanges();
+
+            Load();
+            StatusText = $"Сессия «{row.Name}» удалена";
+        }
+        catch (Exception ex)
+        {
+            StatusText = $"Ошибка удаления: {ex.Message}";
+        }
+    }
+}
+
+===== FILE: C:\Users\Легион\source\repos\KursovoyProject\ViewModels\MainViewModel.cs =====
+
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using CommunityToolkit.Mvvm.Messaging;
+using Курсовой_проект.Messages;
+
+namespace Курсовой_проект.ViewModels;
+
+public enum AppPage { Packets, Captures, Stats }
+
+public partial class MainViewModel : ObservableObject
+{
+    [ObservableProperty]
+    private AppPage currentPage = AppPage.Packets;
+
+    public MainViewModel()
+    {
+        WeakReferenceMessenger.Default.Register<CaptureSelectedMessage>(
+            this, (recipient, message) => CurrentPage = AppPage.Packets);
+    }
+
+    [RelayCommand]
+    private void Show(AppPage page)
+    {
+        CurrentPage = page;
+        NavigationState.Instance.CurrentPage = page;
+    }
+}
+
+===== FILE: C:\Users\Легион\source\repos\KursovoyProject\ViewModels\NavigationState.cs =====
+
+using System.ComponentModel;
+using System.Runtime.CompilerServices;
+
+namespace Курсовой_проект.ViewModels;
+
+public sealed class NavigationState : INotifyPropertyChanged
+{
+    public static NavigationState Instance { get; } = new();
+
+    private AppPage _currentPage;
+
+    public AppPage CurrentPage
+    {
+        get => _currentPage;
+        set
+        {
+            if (_currentPage == value)
+                return;
+
+            _currentPage = value;
+            OnPropertyChanged();
+        }
+    }
+
+    public event PropertyChangedEventHandler? PropertyChanged;
+
+    private void OnPropertyChanged([CallerMemberName] string? name = null)
+    {
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
+    }
+}
+
+===== FILE: C:\Users\Легион\source\repos\KursovoyProject\ViewModels\PacketsViewModel.cs =====
+
+using System.Collections;
+using System.Collections.ObjectModel;
+using System.IO;
+using System.Text;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Win32;
+using Курсовой_проект.Data;
+using Курсовой_проект.Logic;
+using Курсовой_проект.Models;
+using System.ComponentModel;
+using System.Globalization;
+using System.Windows;
+
+namespace Курсовой_проект.ViewModels;
+
+public record ProtocolStat(string Name, int Count, double Percent);
+
+public partial class PacketsViewModel : ObservableObject
+{
+    private readonly AppDbContext _db = new();
+    private List<Packet> _all = new();
+
+    public ObservableCollection<Packet> Packets { get; } = new();
+    public ObservableCollection<string> ProtocolFilters { get; } = new();
+    public ObservableCollection<ProtocolStat> Stats { get; } = new();
+
+    [ObservableProperty] private string selectedProtocolFilter = "Все";
+    [ObservableProperty] private string searchIp = "";
+    [ObservableProperty] private Packet? selectedPacket;
+    [ObservableProperty] private string packetDetails = "Выберите пакет в таблице";
+    [ObservableProperty] private string hexDump = "";
+    [ObservableProperty] private string foundText = "";
+    [ObservableProperty] private string totalText = "";
+    [ObservableProperty] private string statusText = "";
+    [ObservableProperty] private bool isPacketsEmpty;
+
+    public PacketsViewModel()
+    {
+        LoadProtocolFilters();
+        LoadFromDb();
+
+        NavigationState.Instance.PropertyChanged += OnNavigationChanged;
+    }
+
+    partial void OnSelectedProtocolFilterChanged(string value) => ApplyFilter();
+    partial void OnSearchIpChanged(string value) => ApplyFilter();
+
+    private void OnNavigationChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(NavigationState.CurrentPage) &&
+            NavigationState.Instance.CurrentPage == AppPage.Packets)
+        {
+            Refresh();
+        }
+    }
+
+    partial void OnSelectedPacketChanged(Packet? value)
+    {
+        if (value is null)
+        {
+            PacketDetails = "Выберите пакет в таблице";
+            HexDump = "";
+            return;
+        }
+
+        PacketDetails = PacketDecoder.Decode(value);
+        HexDump = PacketDecoder.HexDump(value.Payload);
+    }
+
+    private void LoadProtocolFilters()
+    {
+        ProtocolFilters.Clear();
+        ProtocolFilters.Add("Все");
+
+        var names = _db.Protocols
+            .OrderBy(p => p.Name)
+            .Select(p => p.Name)
+            .ToList();
+
+        foreach (var name in names)
+            ProtocolFilters.Add(name);
+    }
+
+    private void LoadFromDb()
+    {
+        _all = _db.Packets
+            .Include(p => p.Protocol)
+            .OrderBy(p => p.Timestamp)
+            .ToList();
+
+        UpdateSummary();
+        ApplyFilter();
+    }
+
+    private void ApplyFilter()
+    {
+        IEnumerable<Packet> q = _all;
+
+        if (!string.IsNullOrWhiteSpace(SelectedProtocolFilter) &&
+            SelectedProtocolFilter != "Все")
+        {
+            q = q.Where(p => p.ProtocolName == SelectedProtocolFilter);
+        }
+
+        if (!string.IsNullOrWhiteSpace(SearchIp))
+        {
+            string s = SearchIp.Trim();
+            q = q.Where(p => p.SourceIp.Contains(s) || p.DestIp.Contains(s));
+        }
+
+        Packets.Clear();
+        foreach (var p in q)
+            Packets.Add(p);
+
+        IsPacketsEmpty = Packets.Count == 0;
+        FoundText = $"Найдено: {Packets.Count} из {_all.Count}";
+    }
+
+    private void UpdateSummary()
+    {
+        Stats.Clear();
+
+        if (_all.Count == 0)
+        {
+            TotalText = "Всего: 0 пакетов";
+            return;
+        }
+
+        foreach (var g in _all.GroupBy(p => p.ProtocolName).OrderByDescending(g => g.Count()))
+        {
+            double percent = g.Count() * 100.0 / _all.Count;
+            Stats.Add(new ProtocolStat(g.Key, g.Count(), percent));
+        }
+
+        long bytes = _all.Sum(p => (long)p.Length);
+        TotalText = $"Всего: {_all.Count} пакетов, {bytes / 1024.0:F1} КБ";
+    }
+
+    [RelayCommand]
+    private void Generate()
+    {
+        try
+        {
+            var protocols = _db.Protocols.ToList();
+            if (protocols.Count == 0)
+            {
+                StatusText = "В базе нет протоколов";
+                return;
+            }
+
+            var capture = new Capture
+            {
+                Name = $"Сессия {DateTime.Now:dd.MM.yyyy HH:mm:ss}",
+                CreatedAt = DateTime.Now,
+                Source = "Generated",
+                Description = "Сгенерированные тестовые пакеты"
+            };
+
+            var templates = new (string Proto, string Ip, int? Port, string? Flags, string Payload)[]
+            {
+                ("TCP",  "93.184.216.34", 443, "SYN", ""),
+                ("TCP",  "93.184.216.34", 443, "ACK", ""),
+                ("UDP",  "192.168.0.1",   5353, null, "hello"),
+                ("ICMP", "192.168.0.1",   null, null, "abcdefgh"),
+                ("DNS",  "8.8.8.8",       53,  null, "example.com"),
+                ("HTTP", "93.184.216.34", 80,  "PSH, ACK", "GET /index.html HTTP/1.1"),
+            };
+
+            var rnd = new Random();
+            var time = DateTime.Now;
+            var packets = new List<Packet>();
+
+            for (int i = 0; i < 100; i++)
+            {
+                var t = templates[rnd.Next(templates.Length)];
+                var protocol = protocols.First(p => p.Name == t.Proto);
+                var payload = Encoding.ASCII.GetBytes(t.Payload);
+                time = time.AddMilliseconds(rnd.Next(100, 900));
+
+                packets.Add(new Packet
+                {
+                    Capture = capture,
+                    Protocol = protocol,
+                    Timestamp = time,
+                    SourceIp = "192.168.0.5",
+                    DestIp = t.Ip,
+                    SourcePort = t.Port is null ? null : rnd.Next(49152, 65535),
+                    DestPort = t.Port,
+                    Length = 54 + payload.Length,
+                    Ttl = rnd.Next(2) == 0 ? 64 : 128,
+                    Flags = t.Flags,
+                    Payload = payload
+                });
+            }
+
+            _db.Captures.Add(capture);
+            _db.Packets.AddRange(packets);
+            _db.SaveChanges();
+
+            LoadFromDb();
+            StatusText = $"Сгенерировано {packets.Count} пакетов и сохранено в БД";
+        }
+        catch (Exception ex)
+        {
+            StatusText = $"Ошибка генерации: {ex.Message}";
+        }
+    }
+
+    [RelayCommand]
+    private void ImportCsv()
+    {
+        var dialog = new OpenFileDialog
+        {
+            Title = "Импорт пакетов из CSV",
+            Filter = "CSV files (*.csv)|*.csv|All files (*.*)|*.*"
+        };
+
+        if (dialog.ShowDialog() != true)
+            return;
+
+        try
+        {
+            var rows = CsvImporter.Load(dialog.FileName);
+
+            if (rows.Count == 0)
+            {
+                StatusText = "В файле нет подходящих строк";
+                return;
+            }
+
+            var capture = new Capture
+            {
+                Name = $"Импорт {Path.GetFileName(dialog.FileName)}",
+                CreatedAt = DateTime.Now,
+                Source = "CSV",
+                Description = $"Импортировано из {dialog.FileName}"
+            };
+
+            var protocols = _db.Protocols.ToList();
+            var packets = new List<Packet>();
+
+            foreach (var row in rows)
+            {
+                string protoName = string.IsNullOrWhiteSpace(row.Protocol)
+                    ? "Unknown"
+                    : row.Protocol.Trim();
+
+                var protocol = protocols.FirstOrDefault(p =>
+                    p.Name.Equals(protoName, StringComparison.OrdinalIgnoreCase));
+
+                if (protocol is null)
+                {
+                    protocol = new Protocol { Name = protoName, Layer = 0 };
+                    _db.Protocols.Add(protocol);
+                    protocols.Add(protocol);
+                }
+
+                var payload = Encoding.UTF8.GetBytes(row.Payload);
+
+                packets.Add(new Packet
+                {
+                    Capture = capture,
+                    Protocol = protocol,
+                    Timestamp = row.Timestamp,
+                    SourceIp = row.SourceIp,
+                    DestIp = row.DestIp,
+                    SourcePort = row.SourcePort,
+                    DestPort = row.DestPort,
+                    Length = row.Length > 0 ? row.Length : 54 + payload.Length,
+                    Ttl = row.Ttl,
+                    Flags = row.Flags,
+                    Payload = payload
+                });
+            }
+
+            _db.Captures.Add(capture);
+            _db.Packets.AddRange(packets);
+            _db.SaveChanges();
+
+            string currentFilter = SelectedProtocolFilter ?? "Все";
+
+            LoadProtocolFilters();
+
+            SelectedProtocolFilter = ProtocolFilters.Contains(currentFilter)
+                ? currentFilter
+                : "Все";
+
+            LoadFromDb();
+
+            StatusText = $"Импортировано {packets.Count} пакетов из {Path.GetFileName(dialog.FileName)}";
+        }
+        catch (Exception ex)
+        {
+            StatusText = $"Ошибка импорта: {ex.Message}";
+        }
+    }
+
+    [RelayCommand]
+    private void DeleteSelected(IList? selected)
+    {
+        var items = selected?.Cast<Packet>().ToList() ?? new List<Packet>();
+
+        if (items.Count == 0)
+        {
+            StatusText = "Сначала выберите пакеты в таблице";
+            return;
+        }
+
+        var result = MessageBox.Show(
+            $"Удалить выбранные пакеты ({items.Count} шт.)?",
+            "Подтверждение удаления",
+            MessageBoxButton.YesNo,
+            MessageBoxImage.Question);
+
+        if (result != MessageBoxResult.Yes)
+            return;
+
+        try
+        {
+            _db.Packets.RemoveRange(items);
+            _db.SaveChanges();
+
+            LoadFromDb();
+            StatusText = $"Удалено пакетов: {items.Count}";
+        }
+        catch (Exception ex)
+        {
+            StatusText = $"Ошибка удаления: {ex.Message}";
+        }
+    }
+
+    [RelayCommand]
+    private void Save()
+    {
+        try
+        {
+            _db.SaveChanges();
+            StatusText = "Изменения сохранены в базе";
+        }
+        catch (Exception ex)
+        {
+            StatusText = $"Ошибка сохранения: {ex.Message}";
+        }
+    }
+
+    [RelayCommand]
+    private void ExportCsv()
+    {
+        if (Packets.Count == 0)
+        {
+            StatusText = "Нечего экспортировать: таблица пустая";
+            return;
+        }
+
+        var dialog = new SaveFileDialog
+        {
+            Title = "Экспорт пакетов в CSV",
+            Filter = "CSV files (*.csv)|*.csv|All files (*.*)|*.*",
+            FileName = $"packets_{DateTime.Now:yyyyMMdd_HHmmss}.csv"
+        };
+
+        if (dialog.ShowDialog() != true)
+            return;
+
+        try
+        {
+            var sb = new StringBuilder();
+            sb.AppendLine("Timestamp,SourceIp,SourcePort,DestIp,DestPort,Protocol,Length,Ttl,Flags,Payload");
+
+            foreach (var p in Packets)
+            {
+                string timestamp = p.Timestamp.ToString(
+                    "yyyy-MM-dd HH:mm:ss.fff", CultureInfo.InvariantCulture);
+
+                string payload = Encoding.UTF8.GetString(p.Payload);
+
+                sb.Append(timestamp).Append(',');
+                sb.Append(Escape(p.SourceIp)).Append(',');
+                sb.Append(p.SourcePort?.ToString() ?? "").Append(',');
+                sb.Append(Escape(p.DestIp)).Append(',');
+                sb.Append(p.DestPort?.ToString() ?? "").Append(',');
+                sb.Append(Escape(p.ProtocolName)).Append(',');
+                sb.Append(p.Length).Append(',');
+                sb.Append(p.Ttl).Append(',');
+                sb.Append(Escape(p.Flags)).Append(',');
+                sb.Append(Escape(payload));
+                sb.AppendLine();
+            }
+
+            File.WriteAllText(dialog.FileName, sb.ToString(), Encoding.UTF8);
+
+            StatusText = $"Экспортировано {Packets.Count} пакетов в {Path.GetFileName(dialog.FileName)}";
+        }
+        catch (Exception ex)
+        {
+            StatusText = $"Ошибка экспорта: {ex.Message}";
+        }
+    }
+
+    private static string Escape(string? value)
+    {
+        if (string.IsNullOrEmpty(value))
+            return "";
+
+        bool needQuotes = value.Contains(',') ||
+                          value.Contains('"') ||
+                          value.Contains('\n') ||
+                          value.Contains('\r');
+
+        if (!needQuotes)
+            return value;
+
+        return "\"" + value.Replace("\"", "\"\"") + "\"";
+    }
+
+    [RelayCommand]
+    private void Refresh()
+    {
+        string currentFilter = SelectedProtocolFilter ?? "Все";
+
+        LoadProtocolFilters();
+
+        SelectedProtocolFilter = ProtocolFilters.Contains(currentFilter)
+            ? currentFilter
+            : "Все";
+
+        LoadFromDb();
+        StatusText = "Список пакетов обновлён";
+    }
+}
+
+===== FILE: C:\Users\Легион\source\repos\KursovoyProject\ViewModels\StatsViewModel.cs =====
+
+using System.Collections.ObjectModel;
+using System.ComponentModel;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using Microsoft.EntityFrameworkCore;
+using Курсовой_проект.Data;
+
+namespace Курсовой_проект.ViewModels;
+
+public record ProtocolStatRow(string Name, int Count, double Percent);
+public record IpStatRow(string Ip, int Count);
+
+public partial class StatsViewModel : ObservableObject
+{
+    private readonly AppDbContext _db = new();
+
+    public ObservableCollection<ProtocolStatRow> Protocols { get; } = new();
+    public ObservableCollection<IpStatRow> TopIps { get; } = new();
+
+    [ObservableProperty] private string totalPackets = "0";
+    [ObservableProperty] private string totalSessions = "0";
+    [ObservableProperty] private string averageLength = "0 байт";
+    [ObservableProperty] private string totalVolume = "0 КБ";
+    [ObservableProperty] private string statusText = "";
+
+    public StatsViewModel()
+    {
+        Load();
+
+        NavigationState.Instance.PropertyChanged += OnNavigationChanged;
+    }
+
+    private void OnNavigationChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(NavigationState.CurrentPage) &&
+            NavigationState.Instance.CurrentPage == AppPage.Stats)
+        {
+            Refresh();
+        }
+    }
+
+    [RelayCommand]
+    private void Refresh()
+    {
+        Load();
+        StatusText = "Статистика обновлена";
+    }
+
+    private void Load()
+    {
+        Protocols.Clear();
+        TopIps.Clear();
+
+        var packets = _db.Packets
+            .Include(p => p.Protocol)
+            .ToList();
+
+        int sessions = _db.Captures.Count();
+
+        TotalPackets = packets.Count.ToString();
+        TotalSessions = sessions.ToString();
+
+        if (packets.Count == 0)
+        {
+            AverageLength = "0 байт";
+            TotalVolume = "0 КБ";
+            StatusText = "В базе пока нет пакетов";
+            return;
+        }
+
+        long bytes = packets.Sum(p => (long)p.Length);
+        double avg = packets.Average(p => p.Length);
+
+        AverageLength = $"{avg:F1} байт";
+        TotalVolume = $"{bytes / 1024.0:F1} КБ";
+        StatusText = "";
+
+        foreach (var g in packets
+                     .GroupBy(p => p.ProtocolName)
+                     .OrderByDescending(g => g.Count()))
+        {
+            double percent = g.Count() * 100.0 / packets.Count;
+            Protocols.Add(new ProtocolStatRow(g.Key, g.Count(), percent));
+        }
+
+        var topIps = packets
+            .SelectMany(p => new[] { p.SourceIp, p.DestIp })
+            .Where(ip => !string.IsNullOrWhiteSpace(ip))
+            .GroupBy(ip => ip)
+            .OrderByDescending(g => g.Count())
+            .Take(5);
+
+        foreach (var g in topIps)
+            TopIps.Add(new IpStatRow(g.Key, g.Count()));
+    }
+}
+
+===== FILE: C:\Users\Легион\source\repos\KursovoyProject\Views\CapturesView.xaml =====
+
+<UserControl x:Class="Курсовой_проект.Views.CapturesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:Курсовой_проект.ViewModels">
+
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+    </UserControl.Resources>
+
+    <UserControl.DataContext>
+        <vm:CapturesViewModel/>
+    </UserControl.DataContext>
+
+    <Grid Margin="8">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,8">
+            <Button Content="Обновить" Padding="10,4" Margin="0,0,6,0"
+                    Command="{Binding RefreshCommand}"/>
+            <Button Content="Удалить сессию" Padding="10,4"
+                    Command="{Binding DeleteCommand}"
+                    CommandParameter="{Binding SelectedItem, ElementName=CapturesGrid}"/>
+            <TextBlock Text="{Binding StatusText}" VerticalAlignment="Center"
+                       Margin="16,0,0,0" Foreground="#2E5A88"/>
+        </StackPanel>
+
+        <DataGrid x:Name="CapturesGrid" Grid.Row="1"
+                  ItemsSource="{Binding Captures}"
+                  AutoGenerateColumns="False" IsReadOnly="True"
+                  SelectionMode="Single" CanUserAddRows="False"
+                  HeadersVisibility="Column" GridLinesVisibility="Horizontal">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="№" Binding="{Binding Id}" Width="45"/>
+                <DataGridTextColumn Header="Название" Binding="{Binding Name}" Width="*"/>
+                <DataGridTextColumn Header="Дата"
+                    Binding="{Binding CreatedAt, StringFormat=dd.MM.yyyy HH:mm}" Width="130"/>
+                <DataGridTextColumn Header="Источник" Binding="{Binding Source}" Width="100"/>
+                <DataGridTextColumn Header="Пакетов" Binding="{Binding PacketCount}" Width="80"/>
+                <DataGridTextColumn Header="Описание" Binding="{Binding Description}" Width="2*"/>
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <TextBlock Grid.Row="1"
+           Text="Сессий пока нет. Сгенерируйте пакеты или импортируйте CSV."
+           HorizontalAlignment="Center"
+           VerticalAlignment="Center"
+           FontSize="16"
+           Foreground="Gray"
+           Visibility="{Binding IsEmpty,
+               Converter={StaticResource BoolToVis}}"/>
+
+        <Border Grid.Row="2" Margin="0,8,0,0" BorderBrush="Gray"
+                BorderThickness="1" Padding="8">
+            <TextBlock Text="{Binding TotalText}" FontWeight="Bold"/>
+        </Border>
+    </Grid>
+</UserControl>
+
+===== FILE: C:\Users\Легион\source\repos\KursovoyProject\Views\CapturesView.xaml.cs =====
+
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Data;
+using System.Windows.Documents;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Windows.Navigation;
+using System.Windows.Shapes;
+using Курсовой_проект.ViewModels;
+
+namespace Курсовой_проект.Views
+{
+    /// <summary>
+    /// Логика взаимодействия для CapturesView.xaml
+    /// </summary>
+    public partial class CapturesView : UserControl
+    {
+        public CapturesView()
+        {
+            InitializeComponent();
+        }
+    }
+}
+
+
+===== FILE: C:\Users\Легион\source\repos\KursovoyProject\Views\PacketsView.xaml =====
+
+<UserControl x:Class="Курсовой_проект.Views.PacketsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:Курсовой_проект.ViewModels">
+
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+    </UserControl.Resources>
+
+    <UserControl.DataContext>
+        <vm:PacketsViewModel/>
+    </UserControl.DataContext>
+
+    <Grid Margin="8">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,8">
+            <Button Content="Сгенерировать" Padding="10,4" Margin="0,0,6,0"
+                    Command="{Binding GenerateCommand}"/>
+            <Button Content="Обновить" Padding="10,4" Margin="0,0,6,0"
+                    Command="{Binding RefreshCommand}"/>
+            <Button Content="Импорт CSV" Padding="10,4" Margin="0,0,6,0"
+                    Command="{Binding ImportCsvCommand}"/>
+            <Button Content="Экспорт CSV" Padding="10,4" Margin="0,0,6,0"
+                    Command="{Binding ExportCsvCommand}"/>
+            <Button Content="Сохранить" Padding="10,4" Margin="0,0,6,0"
+                    Command="{Binding SaveCommand}"/>
+            <Button Content="Удалить выбранные" Padding="10,4"
+                    Command="{Binding DeleteSelectedCommand}"
+                    CommandParameter="{Binding ElementName=PacketsGrid, Path=SelectedItems}"/>
+            <TextBlock Text="{Binding StatusText}" VerticalAlignment="Center"
+                       Margin="16,0,0,0" Foreground="#2E5A88"/>
+        </StackPanel>
+
+        <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,8">
+            <TextBlock Text="Протокол:" VerticalAlignment="Center" Margin="0,0,6,0"/>
+            <ComboBox Width="110" ItemsSource="{Binding ProtocolFilters}"
+                      SelectedItem="{Binding SelectedProtocolFilter}"/>
+            <TextBlock Text="IP:" VerticalAlignment="Center" Margin="20,0,6,0"/>
+            <TextBox Width="160" Text="{Binding SearchIp, UpdateSourceTrigger=PropertyChanged}"/>
+            <TextBlock Text="{Binding FoundText}" FontWeight="Bold"
+                       VerticalAlignment="Center" Margin="20,0,0,0"/>
+        </StackPanel>
+
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="360"/>
+            </Grid.ColumnDefinitions>
+
+            <DataGrid x:Name="PacketsGrid" Grid.Column="0"
+                      ItemsSource="{Binding Packets}"
+                      SelectedItem="{Binding SelectedPacket}"
+                      AutoGenerateColumns="False" IsReadOnly="True"
+                      SelectionMode="Extended" CanUserAddRows="False"
+                      HeadersVisibility="Column" GridLinesVisibility="Horizontal">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="№" Binding="{Binding Id}" Width="45"/>
+                    <DataGridTextColumn Header="Время"
+                        Binding="{Binding Timestamp, StringFormat=HH:mm:ss.fff}" Width="95"/>
+                    <DataGridTextColumn Header="Источник" Binding="{Binding Source}" Width="*"/>
+                    <DataGridTextColumn Header="Назначение" Binding="{Binding Destination}" Width="*"/>
+                    <DataGridTextColumn Header="Протокол" Binding="{Binding ProtocolName}" Width="80"/>
+                    <DataGridTextColumn Header="Длина" Binding="{Binding Length}" Width="60"/>
+                </DataGrid.Columns>
+            </DataGrid>
+
+            <TextBlock Grid.Column="0"
+                   Text="Пакетов нет. Нажмите «Сгенерировать» или «Импорт CSV»."
+                   HorizontalAlignment="Center"
+                   VerticalAlignment="Center"
+                   FontSize="16"
+                   Foreground="Gray"
+                   Visibility="{Binding IsPacketsEmpty,
+                        Converter={StaticResource BoolToVis}}"/>
+
+            <Border Grid.Column="1" Margin="8,0,0,0" BorderBrush="Gray" BorderThickness="1" Padding="8">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <TextBlock Text="Расшифровка пакета" FontWeight="Bold" FontSize="14" Margin="0,0,0,6"/>
+                        <TextBlock Text="{Binding PacketDetails}" TextWrapping="Wrap"/>
+                        <TextBlock Text="Данные (HEX | ASCII):" FontWeight="Bold" Margin="0,12,0,4"/>
+                        <TextBlock Text="{Binding HexDump}" FontFamily="Consolas"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+
+        <Border Grid.Row="3" Margin="0,8,0,0" BorderBrush="Gray" BorderThickness="1" Padding="8">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="{Binding TotalText}" FontWeight="Bold"
+                           VerticalAlignment="Center" Margin="0,0,24,0"/>
+                <ItemsControl ItemsSource="{Binding Stats}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Orientation="Horizontal"/>
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Margin="0,0,20,0">
+                                <TextBlock Text="{Binding Name}"/>
+                                <TextBlock Text="{Binding Percent, StringFormat={}{0:F0}%}"
+                                           FontSize="18" FontWeight="Bold"/>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>
+
+===== FILE: C:\Users\Легион\source\repos\KursovoyProject\Views\PacketsView.xaml.cs =====
+
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Data;
+using System.Windows.Documents;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Windows.Navigation;
+using System.Windows.Shapes;
+using Курсовой_проект.ViewModels;
+
+namespace Курсовой_проект.Views
+{
+    /// <summary>
+    /// Логика взаимодействия для PacketsView.xaml
+    /// </summary>
+    public partial class PacketsView : UserControl
+    {
+        public PacketsView()
+        {
+            InitializeComponent();
+        }
+    }
+}
+
+
+===== FILE: C:\Users\Легион\source\repos\KursovoyProject\Views\PageToVisibilityConverter.cs =====
+
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Data;
+
+namespace Курсовой_проект.Views
+{
+    public class PageToVisibilityConverter : IValueConverter
+    {
+        public object Convert(object value, Type targetType, object parameter, CultureInfo culture) =>
+            value?.ToString() == parameter?.ToString() ? Visibility.Visible : Visibility.Collapsed;
+
+        public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) =>
+            throw new NotSupportedException();
+    }
+}
+
+
+===== FILE: C:\Users\Легион\source\repos\KursovoyProject\Views\StatsView.xaml =====
+
+<UserControl x:Class="Курсовой_проект.Views.StatsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:Курсовой_проект.ViewModels">
+
+    <UserControl.DataContext>
+        <vm:StatsViewModel/>
+    </UserControl.DataContext>
+
+    <Grid Margin="8">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,12">
+            <Button Content="Обновить" Padding="10,4"
+                    Command="{Binding RefreshCommand}"/>
+            <TextBlock Text="{Binding StatusText}" VerticalAlignment="Center"
+                       Margin="16,0,0,0" Foreground="#2E5A88"/>
+        </StackPanel>
+
+        <UniformGrid Grid.Row="1" Columns="4" Margin="0,0,0,12">
+            <Border BorderBrush="Gray" BorderThickness="1" Padding="12" Margin="0,0,8,0">
+                <StackPanel>
+                    <TextBlock Text="Всего пакетов" Foreground="Gray"/>
+                    <TextBlock Text="{Binding TotalPackets}" FontSize="26" FontWeight="Bold"/>
+                </StackPanel>
+            </Border>
+
+            <Border BorderBrush="Gray" BorderThickness="1" Padding="12" Margin="0,0,8,0">
+                <StackPanel>
+                    <TextBlock Text="Сессий" Foreground="Gray"/>
+                    <TextBlock Text="{Binding TotalSessions}" FontSize="26" FontWeight="Bold"/>
+                </StackPanel>
+            </Border>
+
+            <Border BorderBrush="Gray" BorderThickness="1" Padding="12" Margin="0,0,8,0">
+                <StackPanel>
+                    <TextBlock Text="Средняя длина" Foreground="Gray"/>
+                    <TextBlock Text="{Binding AverageLength}" FontSize="26" FontWeight="Bold"/>
+                </StackPanel>
+            </Border>
+
+            <Border BorderBrush="Gray" BorderThickness="1" Padding="12">
+                <StackPanel>
+                    <TextBlock Text="Объём трафика" Foreground="Gray"/>
+                    <TextBlock Text="{Binding TotalVolume}" FontSize="26" FontWeight="Bold"/>
+                </StackPanel>
+            </Border>
+        </UniformGrid>
+
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0" BorderBrush="Gray" BorderThickness="1"
+                    Padding="12" Margin="0,0,8,0">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Top" Text="Распределение по протоколам"
+                               FontWeight="Bold" FontSize="16" Margin="0,0,0,10"/>
+
+                    <ItemsControl ItemsSource="{Binding Protocols}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Margin="0,0,0,10">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" Text="{Binding Name}"
+                                                   FontWeight="Bold"/>
+                                        <TextBlock Grid.Column="1"
+                                                   Text="{Binding Count, StringFormat={}{0} шт.}"/>
+                                    </Grid>
+                                    <ProgressBar Height="16" Margin="0,4,0,0"
+                                                 Minimum="0" Maximum="100"
+                                                 Value="{Binding Percent}"/>
+                                    <TextBlock Text="{Binding Percent, StringFormat={}{0:F1}%}"
+                                               FontSize="11" Foreground="Gray"/>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </DockPanel>
+            </Border>
+
+            <Border Grid.Column="1" BorderBrush="Gray" BorderThickness="1" Padding="12">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Top" Text="Топ-5 IP-адресов"
+                               FontWeight="Bold" FontSize="16" Margin="0,0,0,10"/>
+
+                    <ItemsControl ItemsSource="{Binding TopIps}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="{Binding Ip}"/>
+                                    <TextBlock Grid.Column="1" Text="{Binding Count}"
+                                               FontWeight="Bold"/>
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </DockPanel>
+            </Border>
+        </Grid>
+
+        <Border Grid.Row="3" Margin="0,8,0,0" BorderBrush="Gray"
+                BorderThickness="1" Padding="8">
+            <TextBlock Text="Данные рассчитаны по всем пакетам в базе"
+                       Foreground="Gray"/>
+        </Border>
+    </Grid>
+</UserControl>
+
+===== FILE: C:\Users\Легион\source\repos\KursovoyProject\Views\StatsView.xaml.cs =====
+
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Data;
+using System.Windows.Documents;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Windows.Navigation;
+using System.Windows.Shapes;
+
+namespace Курсовой_проект.Views
+{
+    /// <summary>
+    /// Логика взаимодействия для StatsView.xaml
+    /// </summary>
+    public partial class StatsView : UserControl
+    {
+        public StatsView()
+        {
+            InitializeComponent();
+        }
+    }
+}
+

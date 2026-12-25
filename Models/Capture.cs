@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 
 namespace Курсовой_проект.Models
 {
+    // Класс Capture описывает сессию записи трафика.
     public class Capture
     {
         public int Id { get; set; }
@@ -15,7 +16,11 @@ namespace Курсовой_проект.Models
         public string Source { get; set; } = "Generated";
         public string? Description { get; set; }
 
+        // Список пакетов этой сессии.
+        // Это навигационное свойство: по нему EF понимает связь один-ко-многим.
         public List<Packet> Packets { get; set; } = new();
+
+        // Список записей импорта этой сессии.
         public List<ImportLog> ImportLogs { get; set; } = new();
     }
 }

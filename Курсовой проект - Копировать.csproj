@@ -1,0 +1,38 @@
+﻿<!-- Корневой элемент проекта. -->
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<!-- Группа основных настроек сборки. -->
+  <PropertyGroup>
+	  
+	  <!-- Тип приложения: WinExe — оконное приложение Windows без чёрной консоли. -->
+    <OutputType>WinExe</OutputType>
+	  
+	  <!-- Целевая платформа: .NET 8 для Windows. -->
+    <TargetFramework>net8.0-windows</TargetFramework>
+
+	  <!-- Пространство имён по умолчанию для новых файлов -->
+    <RootNamespace>Курсовой_проект</RootNamespace>
+	  
+	  <!-- Включает проверку nullable-ссылок: компилятор предупреждает о возможном null. -->
+    <Nullable>enable</Nullable>
+
+	  <!-- Включает автоматические using-и, чтобы не писать некоторые подключения вручную. -->
+    <ImplicitUsings>enable</ImplicitUsings>
+
+	  <!-- Включает поддержку WPF: окна, кнопки, таблицы, XAML. -->
+    <UseWPF>true</UseWPF>
+	  
+  </PropertyGroup>
+
+	<!-- Группа подключённых NuGet-пакетов. -->
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="8.0.11" />
+  </ItemGroup>
+
+	<!-- Папки отображаются в обозревателе решений, даже если они пустые -->
+  <ItemGroup>
+    <Folder Include="Views\" />
+  </ItemGroup>
+
+</Project>

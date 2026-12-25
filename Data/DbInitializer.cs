@@ -2,15 +2,22 @@
 
 namespace Курсовой_проект.Data;
 
+// Статический класс начальной инициализации базы.
 public static class DbInitializer
 {
+    // Метод вызывается при старте приложения из App.xaml.cs.
     public static void Initialize()
     {
+        // using гарантирует, что подключение закроется после работы.
         using var db = new AppDbContext();
+        // Создаёт базу и таблицы, если их ещё нет.
+        // Если база уже есть, ничего не делает.
         db.Database.EnsureCreated();
 
+        // Проверяем, есть ли хотя бы один протокол.
         if (!db.Protocols.Any())
         {
+            // Добавляем сразу несколько протоколов.
             db.Protocols.AddRange(
                 new Protocol { Name = "TCP", Layer = 4 },
                 new Protocol { Name = "UDP", Layer = 4 },

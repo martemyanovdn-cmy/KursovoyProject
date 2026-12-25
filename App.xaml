@@ -1,4 +1,6 @@
-﻿<Application x:Class="Курсовой_проект.App"
+﻿<!-- Cвязывает XAML с классом App в App.xaml.cs, говорит WPF: после запуска открой главное окно  -->
+<!-- Подключение служебных XAML-конструкций, подключение стандартных элементов WPF -->
+<Application x:Class="Курсовой_проект.App"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:local="clr-namespace:Курсовой_проект"

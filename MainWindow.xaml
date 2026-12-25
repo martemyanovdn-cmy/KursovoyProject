@@ -6,39 +6,67 @@
         Title="Анализатор сетевого трафика"
         Width="1280" Height="720" MinWidth="1000" MinHeight="600">
 
+    <!-- Назначаем окну DataContext — главную ViewModel. -->
     <Window.DataContext>
+        
+        <!-- Создаётся объект MainViewModel. -->
+        <!-- Все Binding в этом окне будут искать свойства в нём. -->
         <vm:MainViewModel/>
+        
     </Window.DataContext>
 
+    <!-- Ресурсы, доступные внутри этого окна. -->
     <Window.Resources>
+
+        <!-- Создаём конвертер и даём ему имя PageToVisibility. -->
+        <!-- Конвертер превращает название страницы в Visibility.Visible или Collapsed. -->
         <views:PageToVisibilityConverter x:Key="PageToVisibility"/>
+        
     </Window.Resources>
 
+    <!-- DockPanel размещает элементы по краям и заполняет остаток. -->
     <DockPanel>
+
+        <!-- Левая панель меню. -->
         <StackPanel DockPanel.Dock="Left" Width="160" Background="#E3E8F0">
+
+            <!-- Заголовок меню. -->
             <TextBlock Text="МЕНЮ" FontWeight="Bold" Margin="10"/>
+            <!-- Кнопка перехода на экран пакетов. -->
+            <!-- Привязка к команде ShowCommand в MainViewModel. -->
+            <!-- Передаём в команду значение AppPage.Packets. -->
             <Button Content="Пакеты" Margin="8,4" Padding="8"
                     Command="{Binding ShowCommand}"
                     CommandParameter="{x:Static vm:AppPage.Packets}"/>
+            <!-- Кнопка перехода на экран сессий. -->
             <Button Content="Сессии" Margin="8,4" Padding="8"
                     Command="{Binding ShowCommand}"
                     CommandParameter="{x:Static vm:AppPage.Captures}"/>
+            <!-- Кнопка перехода на экран статистики. -->
             <Button Content="Статистика" Margin="8,4" Padding="8"
                     Command="{Binding ShowCommand}"
                     CommandParameter="{x:Static vm:AppPage.Stats}"/>
         </StackPanel>
 
+        <!-- Правая область: сюда помещаются все три экрана. -->
         <Grid>
+            <!-- Экран пакетов. -->
+            <!-- Управляем видимостью через CurrentPage главной ViewModel. -->
+            <!-- RelativeSource нужен потому, что DataContext внутри PacketsView — это PacketsViewModel. -->
+            <!-- AncestorType=Window говорит: возьми DataContext у главного окна. -->
+            <!-- Сравнение CurrentPage с ConvertParameter -->
             <views:PacketsView
                 Visibility="{Binding DataContext.CurrentPage,
                     RelativeSource={RelativeSource AncestorType=Window},
                     Converter={StaticResource PageToVisibility},
                     ConverterParameter=Packets}"/>
+            <!-- Экран сессий. -->
             <views:CapturesView
                 Visibility="{Binding DataContext.CurrentPage,
                     RelativeSource={RelativeSource AncestorType=Window},
                     Converter={StaticResource PageToVisibility},
                     ConverterParameter=Captures}"/>
+            <!-- Экран статистики. -->
             <views:StatsView
                 Visibility="{Binding DataContext.CurrentPage,
                     RelativeSource={RelativeSource AncestorType=Window},

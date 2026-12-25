@@ -16,7 +16,10 @@
 
   <ItemGroup>
     <Folder Include="Views\" />
-    <Folder Include="Messages\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="Курсовой проект - Копировать.csproj" />
   </ItemGroup>
 
 </Project>

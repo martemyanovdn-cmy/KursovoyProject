@@ -1,123 +1,262 @@
 ﻿<UserControl x:Class="Курсовой_проект.Views.StatsView"
-             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:vm="clr-namespace:Курсовой_проект.ViewModels">
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:vm="clr-namespace:Курсовой_проект.ViewModels">
 
+    <!-- Назначаем экрану StatsViewModel. -->
     <UserControl.DataContext>
         <vm:StatsViewModel/>
     </UserControl.DataContext>
 
+    <!-- Сетка с отступом. -->
     <Grid Margin="8">
+
+        <!-- Четыре строки: кнопка, карточки, диаграммы, подпись. -->
         <Grid.RowDefinitions>
+
+            <!-- Панель кнопки. -->
             <RowDefinition Height="Auto"/>
+
+            <!-- Карточки итогов. -->
             <RowDefinition Height="Auto"/>
+
+            <!-- Диаграммы. -->
             <RowDefinition Height="*"/>
+
+            <!-- Нижняя подпись. -->
             <RowDefinition Height="Auto"/>
+
         </Grid.RowDefinitions>
 
-        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,12">
-            <Button Content="Обновить" Padding="10,4"
+        <!-- Панель обновления. -->
+        <StackPanel Grid.Row="0"
+                    Orientation="Horizontal"
+                    Margin="0,0,0,12">
+
+            <!-- Кнопка обновления. -->
+            <Button Content="Обновить"
+                    Padding="10,4"
                     Command="{Binding RefreshCommand}"/>
-            <TextBlock Text="{Binding StatusText}" VerticalAlignment="Center"
-                       Margin="16,0,0,0" Foreground="#2E5A88"/>
+
+            <!-- Статус. -->
+            <TextBlock Text="{Binding StatusText}"
+                       VerticalAlignment="Center"
+                       Margin="16,0,0,0"
+                       Foreground="#2E5A88"/>
+
         </StackPanel>
 
-        <UniformGrid Grid.Row="1" Columns="4" Margin="0,0,0,12">
-            <Border BorderBrush="Gray" BorderThickness="1" Padding="12" Margin="0,0,8,0">
+        <!-- Четыре карточки в ряд. -->
+        <UniformGrid Grid.Row="1"
+                     Columns="4"
+                     Margin="0,0,0,12">
+
+            <!-- Карточка «Всего пакетов». -->
+            <Border BorderBrush="Gray"
+                    BorderThickness="1"
+                    Padding="12"
+                    Margin="0,0,8,0">
                 <StackPanel>
                     <TextBlock Text="Всего пакетов" Foreground="Gray"/>
-                    <TextBlock Text="{Binding TotalPackets}" FontSize="26" FontWeight="Bold"/>
+                    <TextBlock Text="{Binding TotalPackets}"
+                               FontSize="26"
+                               FontWeight="Bold"/>
                 </StackPanel>
             </Border>
 
-            <Border BorderBrush="Gray" BorderThickness="1" Padding="12" Margin="0,0,8,0">
+            <!-- Карточка «Сессий». -->
+            <Border BorderBrush="Gray"
+                    BorderThickness="1"
+                    Padding="12"
+                    Margin="0,0,8,0">
                 <StackPanel>
                     <TextBlock Text="Сессий" Foreground="Gray"/>
-                    <TextBlock Text="{Binding TotalSessions}" FontSize="26" FontWeight="Bold"/>
+                    <TextBlock Text="{Binding TotalSessions}"
+                               FontSize="26"
+                               FontWeight="Bold"/>
                 </StackPanel>
             </Border>
 
-            <Border BorderBrush="Gray" BorderThickness="1" Padding="12" Margin="0,0,8,0">
+            <!-- Карточка «Средняя длина». -->
+            <Border BorderBrush="Gray"
+                    BorderThickness="1"
+                    Padding="12"
+                    Margin="0,0,8,0">
                 <StackPanel>
                     <TextBlock Text="Средняя длина" Foreground="Gray"/>
-                    <TextBlock Text="{Binding AverageLength}" FontSize="26" FontWeight="Bold"/>
+                    <TextBlock Text="{Binding AverageLength}"
+                               FontSize="26"
+                               FontWeight="Bold"/>
                 </StackPanel>
             </Border>
 
-            <Border BorderBrush="Gray" BorderThickness="1" Padding="12">
+            <!-- Карточка «Объём трафика». -->
+            <Border BorderBrush="Gray"
+                    BorderThickness="1"
+                    Padding="12">
                 <StackPanel>
                     <TextBlock Text="Объём трафика" Foreground="Gray"/>
-                    <TextBlock Text="{Binding TotalVolume}" FontSize="26" FontWeight="Bold"/>
+                    <TextBlock Text="{Binding TotalVolume}"
+                               FontSize="26"
+                               FontWeight="Bold"/>
                 </StackPanel>
             </Border>
+
         </UniformGrid>
 
+        <!-- Две диаграммы. -->
         <Grid Grid.Row="2">
+
+            <!-- Две равные колонки. -->
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
 
-            <Border Grid.Column="0" BorderBrush="Gray" BorderThickness="1"
-                    Padding="12" Margin="0,0,8,0">
-                <DockPanel>
-                    <TextBlock DockPanel.Dock="Top" Text="Распределение по протоколам"
-                               FontWeight="Bold" FontSize="16" Margin="0,0,0,10"/>
+            <!-- Левая панель: протоколы. -->
+            <Border Grid.Column="0"
+                    BorderBrush="Gray"
+                    BorderThickness="1"
+                    Padding="12"
+                    Margin="0,0,8,0">
 
+                <!-- DockPanel: заголовок сверху, список ниже. -->
+                <DockPanel>
+
+                    <!-- Заголовок. -->
+                    <TextBlock DockPanel.Dock="Top"
+                               Text="Распределение по протоколам"
+                               FontWeight="Bold"
+                               FontSize="16"
+                               Margin="0,0,0,10"/>
+
+                    <!-- Список протоколов. -->
                     <ItemsControl ItemsSource="{Binding Protocols}">
+
+                        <!-- Шаблон одного протокола. -->
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
+
+                                <!-- Блок протокола. -->
                                 <StackPanel Margin="0,0,0,10">
+
+                                    <!-- Строка: имя и количество. -->
                                     <Grid>
+
+                                        <!-- Колонки. -->
                                         <Grid.ColumnDefinitions>
+
+                                            <!-- Имя занимает всё место. -->
                                             <ColumnDefinition Width="*"/>
+
+                                            <!-- Количество по содержимому. -->
                                             <ColumnDefinition Width="Auto"/>
+
                                         </Grid.ColumnDefinitions>
-                                        <TextBlock Grid.Column="0" Text="{Binding Name}"
+
+                                        <!-- Имя протокола. -->
+                                        <TextBlock Grid.Column="0"
+                                                   Text="{Binding Name}"
                                                    FontWeight="Bold"/>
+
+                                        <!-- Количество пакетов. -->
                                         <TextBlock Grid.Column="1"
                                                    Text="{Binding Count, StringFormat={}{0} шт.}"/>
+
                                     </Grid>
-                                    <ProgressBar Height="16" Margin="0,4,0,0"
-                                                 Minimum="0" Maximum="100"
+
+                                    <!-- Полоса процента. -->
+                                    <ProgressBar Height="16"
+                                                 Margin="0,4,0,0"
+                                                 Minimum="0"
+                                                 Maximum="100"
                                                  Value="{Binding Percent}"/>
+
+                                    <!-- Текст процента. -->
                                     <TextBlock Text="{Binding Percent, StringFormat={}{0:F1}%}"
-                                               FontSize="11" Foreground="Gray"/>
+                                               FontSize="11"
+                                               Foreground="Gray"/>
+
                                 </StackPanel>
+
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
+
                     </ItemsControl>
+
                 </DockPanel>
+
             </Border>
 
-            <Border Grid.Column="1" BorderBrush="Gray" BorderThickness="1" Padding="12">
-                <DockPanel>
-                    <TextBlock DockPanel.Dock="Top" Text="Топ-5 IP-адресов"
-                               FontWeight="Bold" FontSize="16" Margin="0,0,0,10"/>
+            <!-- Правая панель: топ IP. -->
+            <Border Grid.Column="1"
+                    BorderBrush="Gray"
+                    BorderThickness="1"
+                    Padding="12">
 
+                <DockPanel>
+
+                    <!-- Заголовок. -->
+                    <TextBlock DockPanel.Dock="Top"
+                               Text="Топ-5 IP-адресов"
+                               FontWeight="Bold"
+                               FontSize="16"
+                               Margin="0,0,0,10"/>
+
+                    <!-- Список IP. -->
                     <ItemsControl ItemsSource="{Binding TopIps}">
+
+                        <!-- Шаблон одного IP. -->
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
+
+                                <!-- Строка IP и количества. -->
                                 <Grid Margin="0,0,0,8">
+
+                                    <!-- Колонки. -->
                                     <Grid.ColumnDefinitions>
+
+                                        <!-- IP. -->
                                         <ColumnDefinition Width="*"/>
+
+                                        <!-- Количество. -->
                                         <ColumnDefinition Width="Auto"/>
+
                                     </Grid.ColumnDefinitions>
+
+                                    <!-- IP-адрес. -->
                                     <TextBlock Grid.Column="0" Text="{Binding Ip}"/>
-                                    <TextBlock Grid.Column="1" Text="{Binding Count}"
+
+                                    <!-- Количество пакетов. -->
+                                    <TextBlock Grid.Column="1"
+                                               Text="{Binding Count}"
                                                FontWeight="Bold"/>
+
                                 </Grid>
+
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
+
                     </ItemsControl>
+
                 </DockPanel>
+
             </Border>
+
         </Grid>
 
-        <Border Grid.Row="3" Margin="0,8,0,0" BorderBrush="Gray"
-                BorderThickness="1" Padding="8">
+        <!-- Нижняя подпись. -->
+        <Border Grid.Row="3"
+                Margin="0,8,0,0"
+                BorderBrush="Gray"
+                BorderThickness="1"
+                Padding="8">
+
             <TextBlock Text="Данные рассчитаны по всем пакетам в базе"
                        Foreground="Gray"/>
+
         </Border>
+
     </Grid>
+
 </UserControl>

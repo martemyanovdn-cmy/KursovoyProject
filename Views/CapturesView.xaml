@@ -4,58 +4,136 @@
              xmlns:vm="clr-namespace:Курсовой_проект.ViewModels">
 
     <UserControl.Resources>
+        <!-- Конвертер bool -> Visibility. -->
+        <!-- true превращает в Visible, false — в Collapsed. -->
         <BooleanToVisibilityConverter x:Key="BoolToVis"/>
     </UserControl.Resources>
 
+    <!-- Назначаем экрану свою ViewModel. -->
     <UserControl.DataContext>
         <vm:CapturesViewModel/>
     </UserControl.DataContext>
 
+    <!-- Сетка с отступом 8 пикселей. -->
     <Grid Margin="8">
+        <!-- Три строки: панель кнопок, таблица, итоговая строка. -->
         <Grid.RowDefinitions>
+
+            <!-- Высота по содержимому. -->
             <RowDefinition Height="Auto"/>
+
+            <!-- Таблица занимает всё свободное место. -->
             <RowDefinition Height="*"/>
+
+            <!-- Итоговая строка по содержимому. -->
             <RowDefinition Height="Auto"/>
+
         </Grid.RowDefinitions>
 
-        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,8">
-            <Button Content="Обновить" Padding="10,4" Margin="0,0,6,0"
+        <!-- Панель кнопок сверху. -->
+        <StackPanel Grid.Row="0"
+                    Orientation="Horizontal"
+                    Margin="0,0,0,8">
+
+                <!-- Кнопка обновления. -->
+            <Button Content="Обновить"
+                    Padding="10,4"
+                    Margin="0,0,6,0"
                     Command="{Binding RefreshCommand}"/>
-            <Button Content="Удалить сессию" Padding="10,4"
-                    Command="{Binding DeleteCommand}"
-                    CommandParameter="{Binding SelectedItem, ElementName=CapturesGrid}"/>
-            <TextBlock Text="{Binding StatusText}" VerticalAlignment="Center"
-                       Margin="16,0,0,0" Foreground="#2E5A88"/>
+
+                <!-- Кнопка удаления сессии. -->
+            <Button Content="Удалить сессию"
+                Padding="10,4"
+                Command="{Binding DeleteCommand}"
+                CommandParameter="{Binding SelectedItem, ElementName=CapturesGrid}"/>
+
+                <!-- Статусная строка. -->
+            <TextBlock Text="{Binding StatusText}"
+                    VerticalAlignment="Center"
+                    Margin="16,0,0,0"
+                    Foreground="#2E5A88"/>
+
         </StackPanel>
 
-        <DataGrid x:Name="CapturesGrid" Grid.Row="1"
-                  ItemsSource="{Binding Captures}"
-                  AutoGenerateColumns="False" IsReadOnly="True"
-                  SelectionMode="Single" CanUserAddRows="False"
-                  HeadersVisibility="Column" GridLinesVisibility="Horizontal">
+        <!-- Таблица сессий. -->
+        <!-- Источник данных — коллекция Captures. -->
+        <!-- Колонки задаём вручную. -->
+        <!-- Таблица только для чтения. -->
+        <!-- Можно выбрать только одну строку. -->
+        <!-- Не показывать пустую строку для добавления. -->
+        <!-- Показывать заголовки колонок. -->
+        <!-- Горизонтальные линии между строками. -->
+        <DataGrid x:Name="CapturesGrid"
+                  Grid.Row="1"
+            ItemsSource="{Binding Captures}"
+            AutoGenerateColumns="False"
+            IsReadOnly="True"
+            SelectionMode="Single"
+            CanUserAddRows="False"
+            HeadersVisibility="Column"
+            GridLinesVisibility="Horizontal">
+
+            <!-- Описание колонок. -->
             <DataGrid.Columns>
-                <DataGridTextColumn Header="№" Binding="{Binding Id}" Width="45"/>
-                <DataGridTextColumn Header="Название" Binding="{Binding Name}" Width="*"/>
+
+                <!-- Колонка Id. -->
+                <DataGridTextColumn Header="№"
+                                    Binding="{Binding Id}"
+                                    Width="45"/>
+
+                <!-- Колонка названия. -->
+                <DataGridTextColumn Header="Название"
+                                    Binding="{Binding Name}"
+                                    Width="*"/>
+
+                <!-- Колонка даты. -->
                 <DataGridTextColumn Header="Дата"
-                    Binding="{Binding CreatedAt, StringFormat=dd.MM.yyyy HH:mm}" Width="130"/>
-                <DataGridTextColumn Header="Источник" Binding="{Binding Source}" Width="100"/>
-                <DataGridTextColumn Header="Пакетов" Binding="{Binding PacketCount}" Width="80"/>
-                <DataGridTextColumn Header="Описание" Binding="{Binding Description}" Width="2*"/>
+                                    Binding="{Binding CreatedAt, StringFormat=dd.MM.yyyy HH:mm}"
+                                    Width="130"/>
+
+                <!-- Колонка источника. -->
+                <DataGridTextColumn Header="Источник"
+                                    Binding="{Binding Source}"
+                                    Width="100"/>
+
+                <!-- Колонка количества пакетов. -->
+                <DataGridTextColumn Header="Пакетов"
+                                    Binding="{Binding PacketCount}"
+                                    Width="80"/>
+
+                <!-- Колонка описания. -->
+                <DataGridTextColumn Header="Описание"
+                                    Binding="{Binding Description}"
+                                    Width="2*"/>
+
             </DataGrid.Columns>
+
         </DataGrid>
 
+        <!-- Пустое состояние. -->
+        <!-- Показываем, только если IsEmpty = true. -->
         <TextBlock Grid.Row="1"
-           Text="Сессий пока нет. Сгенерируйте пакеты или импортируйте CSV."
-           HorizontalAlignment="Center"
-           VerticalAlignment="Center"
-           FontSize="16"
-           Foreground="Gray"
-           Visibility="{Binding IsEmpty,
-               Converter={StaticResource BoolToVis}}"/>
+                   Text="Сессий пока нет. Сгенерируйте пакеты или импортируйте CSV."
+                   HorizontalAlignment="Center"
+                   VerticalAlignment="Center"
+                   FontSize="16"
+                   Foreground="Gray"
+                   Visibility="{Binding IsEmpty,
+                       Converter={StaticResource BoolToVis}}"/>
 
-        <Border Grid.Row="2" Margin="0,8,0,0" BorderBrush="Gray"
-                BorderThickness="1" Padding="8">
-            <TextBlock Text="{Binding TotalText}" FontWeight="Bold"/>
+        <!-- Итоговая строка снизу. -->
+        <Border Grid.Row="2"
+                Margin="0,8,0,0"
+                BorderBrush="Gray"
+                BorderThickness="1"
+                Padding="8">
+
+            <!-- Текст «Сессий: ..., пакетов: ...». -->
+            <TextBlock Text="{Binding TotalText}"
+                       FontWeight="Bold"/>
+
         </Border>
+
     </Grid>
+
 </UserControl>
